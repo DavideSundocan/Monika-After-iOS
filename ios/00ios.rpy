@@ -85,6 +85,9 @@ python early:
 
         def keep(entry):
             fn = (getattr(entry[1], "filename", None) or "").replace("\\", "/")
+            # The app ships compiled scripts, so names end in .rpyc there.
+            if fn.endswith(".rpyc"):
+                fn = fn[:-1]
             if "/common/" in fn or fn.startswith("common/"):
                 return True
             if fn.endswith("00ios.rpy") or fn.endswith("zzzz_ios_last.rpy"):

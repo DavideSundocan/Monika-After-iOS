@@ -59,6 +59,8 @@ jobs:
         run: |
           sudo apt-get install -y -qq xvfb > /dev/null
           rm -f "$MAS_PROJECT/traceback.txt"
+          # Like the app: compiled scripts only, no .rpy sources.
+          find "$MAS_PROJECT/game" -name "*.rpy" -delete
           # The setup screen waits for a tap, so the game is stopped after 45s.
           timeout -s INT 45 xvfb-run -a -s "-screen 0 1280x720x24" renpy/renpy.sh "$MAS_PROJECT" > run.log 2>&1 || true
           cat run.log
