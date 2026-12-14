@@ -38,8 +38,8 @@ python early:
                     if type(r) is list:
                         r.append(self.number)
                         break
-            except Exception:
-                pass
+            except Exception as e:
+                gt._mas_texture_fix_error = repr(e)
 
         gt.Texture.__del__ = __del__
 

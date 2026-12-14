@@ -56,6 +56,7 @@ label start:
         out.append("after creating and dropping 50 textures: {}".format(after_del))
         out.append("after two frames: {}".format(after_frames))
         out.append("__del__ calls: {}".format(calls[0]))
+        out.append("fix error: {}".format(getattr(gt, "_mas_texture_fix_error", None)))
         refs = gc.get_referents(draw.texture_loader)
         out.append("loader referents: {}".format([
             (type(r).__name__, len(r) if hasattr(r, "__len__") else r) for r in refs
