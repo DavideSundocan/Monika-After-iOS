@@ -10,11 +10,35 @@ own developer account).
 
 DDLC's assets are never included. As on PC, you supply your own copy.
 
-## Getting the IPA
+## Building your own IPA
 
-1. Open the **Actions** tab, then the latest successful **Build iOS app** run.
-2. Download the `MonikaAfterStory-unsigned-ipa` artifact and unzip it.
-3. Sign and install `MonikaAfterStory-unsigned.ipa` with your signing service.
+No ready-made IPA is handed out. You build your own copy with GitHub, for
+free, in about 15 minutes. You don't need a Mac or any coding.
+
+1. **Make a GitHub account** at github.com, if you don't have one.
+2. **Fork this repo:** press **Fork** at the top of this page, then
+   **Create fork**. You now have your own copy.
+3. **Turn on builds in your fork:** open the **Actions** tab of your fork and
+   press **I understand my workflows, go ahead and enable them**.
+4. **Start a build:** still in **Actions**, choose **Build iOS app** on the
+   left, then **Run workflow** › **Run workflow**.
+5. **Wait for it to finish** (about 10–15 minutes; refresh the page). A green
+   check means it worked.
+6. **Download the IPA:** open the finished run, scroll down to **Artifacts**
+   and download `MonikaAfterStory-unsigned-ipa`. Unzip it to get
+   `MonikaAfterStory-unsigned.ipa`.
+7. **Install it** by signing it with your sideloading tool (KravaSign,
+   AltStore, SideStore, or your own developer account).
+
+The build downloads Monika After Story from
+[its official repository](https://github.com/Monika-After-Story/MonikaModDev)
+and the Ren'Py engine from renpy.org, applies the iOS changes in this repo,
+and packs it into the app. Doki Doki Literature Club is not included; you add
+it on your device (next section).
+
+**Updating:** when this repo gets new changes, open your fork, press
+**Sync fork** › **Update branch**, and run the build again. Install the new
+IPA over the old app (same bundle ID) and your Monika is kept.
 
 ## First launch: adding the DDLC files
 
@@ -84,8 +108,8 @@ game was doing and how much memory it used in the seconds before.
 
 Team Salvato's guidelines (included in MAS's license) don't allow DDLC fan
 games on app stores, and MAS must always be played with your own copy of DDLC.
-Sideload this for yourself; don't upload the IPA to an app store or IPA
-library.
+Build and sideload it for yourself; don't share the built IPA or upload it to
+an app store or IPA library.
 
 ## How it works
 
@@ -94,7 +118,11 @@ library.
   Every edit has to match exactly, so if a MAS update moves something, the
   build stops with a clear error instead of producing a broken app.
 - `ios/00ios.rpy`: the iOS layer (Files app folders, DDLC file check, piano
-  touch controls, disabling desktop-only features). `ios/zzzz_ios_last.rpy`
+  touch controls, Bookmark/Avoid buttons, keyboard handling, disabling
+  desktop-only features). `ios/00texturefix.rpy` fixes Ren'Py 7.8 never
+  freeing GPU memory (checked on every build by `tools/texture_probe`).
+  `tools/ios_dialogue.py` rewords lines about computers, flash drives and
+  hotkeys for iPhone/iPad. `ios/zzzz_ios_last.rpy`
   runs last and describes what goes into the app.
 - `patches/renpy78-compat.patch`: fixes for running MAS on Ren'Py 7.8 (MAS
   was written for 6.99), partly based on the MAS team's own `r7.4` branch.
