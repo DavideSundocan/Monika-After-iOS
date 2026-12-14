@@ -161,6 +161,18 @@ def patch_mas(mas):
         "ssl: use built-in module on iOS",
     )
 
+    # A persistent saved by the setup screen (shown before the DDLC files are
+    # added, with MAS not loaded) has no version number yet. MAS would call
+    # it corrupt; treat it as a fresh start instead.
+    replace_once(
+        os.path.join(game, "zz_backup.rpy"),
+        "            version = per_data.version_number\n",
+        "            version = per_data.version_number\n"
+        "            if version is None:\n"
+        "                return\n",
+        "backup: versionless persistent is a fresh start",
+    )
+
     # Phone/tablet wording for lines about computers, flash drives, hotkeys.
     sys.path.insert(0, HERE)
     import ios_dialogue
