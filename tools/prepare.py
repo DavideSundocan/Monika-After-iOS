@@ -74,6 +74,35 @@ def rewrite_basedir(game):
     print("patched: {} config.basedir uses -> mas_userdir".format(changed))
 
 
+CODING_RE = re.compile(r"^[ \t\f]*#.*?coding[:=][ \t]*[-_.a-zA-Z0-9]+")
+
+
+def strip_coding_lines(game):
+    """
+    Ren'Py 7.8 imports game/python-packages from already-decoded text, and
+    Python 2 refuses to compile that if it still has a coding declaration.
+    Blank those lines (keeping line numbers) in the bundled libraries.
+    """
+    changed = 0
+    for root, dirs, files in os.walk(os.path.join(game, "python-packages")):
+        for fn in files:
+            if not fn.endswith(".py"):
+                continue
+            path = os.path.join(root, fn)
+            with open(path, "rb") as f:
+                lines = f.read().split(b"\n")
+            hit = False
+            for i in range(min(2, len(lines))):
+                if CODING_RE.match(lines[i].decode("latin-1")):
+                    lines[i] = b""
+                    hit = True
+            if hit:
+                with open(path, "wb") as f:
+                    f.write(b"\n".join(lines))
+                changed += 1
+    print("patched: coding lines removed from {} bundled .py files".format(changed))
+
+
 def patch_mas(mas):
     game = os.path.join(mas, "game")
     if not os.path.isfile(os.path.join(game, "script-ch30.rpy")):
@@ -95,6 +124,7 @@ def patch_mas(mas):
     print("added: 00ios.rpy")
 
     rewrite_basedir(game)
+    strip_coding_lines(game)
 
     # First-launch check for the DDLC archives, before anything is shown.
     replace_once(
