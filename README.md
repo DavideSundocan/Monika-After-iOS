@@ -13,32 +13,92 @@ DDLC's assets are never included. As on PC, you supply your own copy.
 ## Building your own IPA
 
 No ready-made IPA is handed out. You build your own copy with GitHub, for
-free, in about 15 minutes. You don't need a Mac or any coding.
+free, in about 20 minutes. You don't need a Mac or any coding, and it all
+works from a phone's browser (use Safari, not the GitHub app; if a button is
+missing, tap **aA** › **Request Desktop Website**).
 
-1. **Make a GitHub account** at github.com, if you don't have one.
-2. **Fork this repo:** press **Fork** at the top of this page, then
-   **Create fork**. You now have your own copy.
-3. **Turn on builds in your fork:** open the **Actions** tab of your fork and
-   press **I understand my workflows, go ahead and enable them**.
-4. **Start a build:** still in **Actions**, choose **Build iOS app** on the
-   left, then **Run workflow** › **Run workflow**.
-5. **Wait for it to finish** (about 10–15 minutes; refresh the page). A green
-   check means it worked.
-6. **Download the IPA:** open the finished run, scroll down to **Artifacts**
-   and download `MonikaAfterStory-unsigned-ipa`. Unzip it to get
+### 1. Make your own copy (fork)
+
+1. Sign in to [github.com](https://github.com) (make a free account if you
+   don't have one).
+2. On this repo's page, press **Fork** (top right, next to Star), then
+   **Create fork** on the next page. Leave the settings as they are.
+3. You're now on **your** copy: the top left says
+   `your-name / Monika-After-iOS` and, under it, "forked from
+   claccers/Monika-After-iOS". Do everything below on this page.
+
+### 2. Turn on Actions in your fork
+
+GitHub switches builds off in new forks until you say they're OK.
+
+1. Open the **Actions** tab (in the row of tabs under the repo name: Code,
+   Issues, Pull requests, **Actions**...). On a phone, the tabs scroll
+   sideways.
+2. You'll see "Workflows aren't being run on this forked repository". Press
+   the green **I understand my workflows, go ahead and enable them**.
+
+### 3. Start a build
+
+1. Still in **Actions**, look at the list on the left (on a phone, tap
+   **All workflows** or the ☰ button to open it) and choose
+   **Build iOS app**.
+2. A blue bar appears saying "This workflow has a workflow_dispatch event
+   trigger", with a **Run workflow** button on its right. Press it.
+3. A small box opens with "Use workflow from: Branch: main". Leave it on
+   **main** and press the green **Run workflow** button inside the box.
+4. After a few seconds a new line appears in the list with a yellow dot
+   (refresh if it doesn't). That's your build.
+
+### 4. Wait for it
+
+Tap the new line to watch it. A build has two parts:
+
+| Part | What it does | Time |
+| --- | --- | --- |
+| **Compile MAS on Ren'Py** | Downloads MAS and checks everything works | ~5 min |
+| **Build unsigned IPA** | Builds the iPhone app on a Mac | ~10–20 min |
+
+You can close the page and come back; it keeps going. When both parts have
+a green ✓, it's done.
+
+**If it says Cancelled or Failed:** GitHub's Macs are sometimes too busy and
+the second part gives up before starting. Open the run, press
+**Re-run jobs** › **Re-run failed jobs** (top right), and wait again. If it
+fails the same way twice, open an issue here with a screenshot.
+
+### 5. Download the IPA
+
+1. Open the finished run (the line with the green ✓).
+2. Scroll to the bottom of its page to **Artifacts** and tap
+   **MonikaAfterStory-unsigned-ipa**. It downloads as a `.zip` (you must be
+   signed in to GitHub).
+3. Unzip it: on iPhone, open the **Files** app › **Downloads** and tap the
+   zip; on a computer, double-click it. Inside is
    `MonikaAfterStory-unsigned.ipa`.
-7. **Install it** by signing it with your sideloading tool (KravaSign,
-   AltStore, SideStore, or your own developer account).
+
+Downloads stay available for 90 days; after that, just run a new build.
+
+### 6. Install it
+
+Sign and install `MonikaAfterStory-unsigned.ipa` with your sideloading tool
+(KravaSign, AltStore, SideStore, or your own developer account), the same way
+as any other IPA.
+
+### Updating later
+
+When this repo gets new changes, your fork shows "This branch is X commits
+behind". Press **Sync fork** › **Update branch**. That starts a new build by
+itself (check the **Actions** tab); when it's done, download and install the
+new IPA **over** the old app. Don't delete the old app first: deleting it
+also deletes Monika's memory and your DDLC files. Keep the same bundle ID
+(`com.masios.monikaafterstory`) when signing, or iOS installs it as a
+separate, empty app.
 
 The build downloads Monika After Story from
 [its official repository](https://github.com/Monika-After-Story/MonikaModDev)
 and the Ren'Py engine from renpy.org, applies the iOS changes in this repo,
 and packs it into the app. Doki Doki Literature Club is not included; you add
 it on your device (next section).
-
-**Updating:** when this repo gets new changes, open your fork, press
-**Sync fork** › **Update branch**, and run the build again. Install the new
-IPA over the old app (same bundle ID) and your Monika is kept.
 
 ## First launch: adding the DDLC files
 
