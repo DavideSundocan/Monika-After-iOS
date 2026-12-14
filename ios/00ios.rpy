@@ -157,6 +157,92 @@ python early:
 
         renpy.config.periodic_callbacks.append(heartbeat)
 
+        # Every 15 seconds: what's holding on to GPU textures. Samples a few
+        # live textures and follows who references them, a few levels up.
+        def tname(o):
+            t = type(o)
+            n = getattr(t, "__name__", "?")
+            if n == "instance":
+                n = getattr(getattr(o, "__class__", None), "__name__", n)
+            return n
+
+        def owner_name(d, skip):
+            # For a dict, name the object whose __dict__ it is, if any.
+            import gc
+            for r in gc.get_referrers(d):
+                if id(r) in skip:
+                    continue
+                if getattr(r, "__dict__", None) is d:
+                    return tname(r) + ".__dict__"
+            return "dict"
+
+        def texture_report():
+            import gc, random, sys
+            skip = set()
+            objs = gc.get_objects()
+            skip.add(id(objs))
+            texs = [ o for o in objs if tname(o) in ("GLTexture", "Texture") ]
+            skip.add(id(texs))
+            del objs
+
+            sizes = { }
+            for t in texs:
+                try:
+                    k = "{}x{}".format(t.width, t.height)
+                except Exception:
+                    k = "?"
+                sizes[k] = sizes.get(k, 0) + 1
+            top = sorted(sizes.items(), key=lambda i: -i[1])[:6]
+
+            chains = { }
+            sample = random.sample(texs, min(12, len(texs)))
+            skip.add(id(sample))
+            frame = sys._getframe()
+
+            def refs(o):
+                rv = [ ]
+                for r in gc.get_referrers(o):
+                    if id(r) in skip or r is frame or tname(r) == "frame":
+                        continue
+                    rv.append(r)
+                return rv
+
+            for t in sample:
+                parts = [ ]
+                cur = t
+                for depth in range(5):
+                    rs = refs(cur)
+                    if not rs:
+                        parts.append("(none)")
+                        break
+                    r = rs[0]
+                    n = owner_name(r, skip) if isinstance(r, dict) else tname(r)
+                    if len(rs) > 1:
+                        n += "(+{})".format(len(rs) - 1)
+                    parts.append(n)
+                    cur = r
+                    skip.add(id(rs))
+                key = " <- ".join(parts)
+                chains[key] = chains.get(key, 0) + 1
+
+            log("textures: {} live; sizes {}".format(len(texs), top))
+            for k, v in sorted(chains.items(), key=lambda i: -i[1]):
+                log("  {}x  tex <- {}".format(v, k))
+
+        rstate = { "last" : time.time() }
+
+        def texture_report_periodic():
+            now = time.time()
+            if now - rstate["last"] < 15.0:
+                return
+            rstate["last"] = now
+            try:
+                texture_report()
+            except Exception as e:
+                log("texture report failed: {!r}".format(e))
+
+        renpy.config.periodic_callbacks.append(texture_report_periodic)
+
     if renpy.ios:
         try:
             _mas_ios_debug_setup()
