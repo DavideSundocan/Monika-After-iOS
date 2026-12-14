@@ -5,7 +5,7 @@
 # On iOS the app bundle (where the game lives) is read-only, and no app can
 # read another app's files. So everything the player supplies or MAS writes
 # lives in the app's Documents folder, which is visible in the Files app
-# ("On My iPhone > Monika After Story"):
+# ("On My iPhone > Monika After iOS"):
 #
 #   Documents/game/          images.rpa, audio.rpa, fonts.rpa, scripts.rpa
 #                            from DDLC,
@@ -162,9 +162,9 @@ screen mas_ios_missing_assets(missing):
         spacing 26
 
         text "Doki Doki Literature Club files needed" style "mas_ios_text" size 42
-        text "Monika After Story uses the art, music and fonts from your own copy of Doki Doki Literature Club. These files are missing:" style "mas_ios_text"
+        text "Monika After iOS uses the art, music and fonts from your own copy of Doki Doki Literature Club. These files are missing:" style "mas_ios_text"
         text ", ".join(missing) style "mas_ios_text" color "#ffb3d9"
-        text "1. Download Doki Doki Literature Club (PC version) from ddlc.moe or Steam.\n2. Open its \"game\" folder and copy images.rpa, audio.rpa, fonts.rpa and scripts.rpa.\n3. In the Files app, paste them into:\n    On My iPhone > Monika After Story > game\n4. Close this app completely and open it again." style "mas_ios_text" text_align 0.0 xalign 0.0 size 26
+        text "1. Download Doki Doki Literature Club (PC version) from ddlc.moe or Steam.\n2. Open its \"game\" folder and copy images.rpa, audio.rpa, fonts.rpa and scripts.rpa.\n3. In the Files app, paste them into:\n    On My iPhone > Monika After iOS > game\n4. Close this app completely and open it again." style "mas_ios_text" text_align 0.0 xalign 0.0 size 26
 
         textbutton "Close app" style "mas_ios_button" text_style "mas_ios_button_text" xalign 0.5 action Return(True)
 

@@ -1,6 +1,6 @@
 # Monika-After-iOS
 
-Monika After Story, ported to iOS.
+**Monika After iOS**: Monika After Story, ported to iOS.
 
 This repo doesn't contain Monika After Story or Doki Doki Literature Club. It
 holds the changes that adapt [Monika After Story](https://github.com/Monika-After-Story/MonikaModDev)
@@ -27,7 +27,7 @@ The app needs four files from the **PC version** of Doki Doki Literature Club
 - `scripts.rpa`
 
 Until they're found, the app shows a setup screen. In the Files app, copy them
-into **On My iPhone › Monika After Story › game**, then close the app fully
+into **On My iPhone › Monika After iOS › game**, then close the app fully
 and reopen it.
 
 ## Files app folders
@@ -51,7 +51,7 @@ in `%APPDATA%\RenPy\Monika After Story\` (Windows),
 
 1. Close MAS on PC (and fully close the app on your phone).
 2. Copy that `persistent` file into the app's **main folder** in the Files app
-   (On My iPhone › Monika After Story), replacing the one there.
+   (On My iPhone › Monika After iOS), replacing the one there.
 3. Open the app.
 
 Keep a copy of the PC file somewhere safe first.

@@ -168,7 +168,7 @@ EDITS = [
     ("script-topics.rpy",
      'm "Next,{w=0.5} create a new folder named \\"custom_bgm\\" in your \\"DDLC\\" directory."\n'
      '    m "Put your music files in that folder..."',
-     'm "Next,{w=0.5} open the Files app and find my folder, \\"Monika After Story\\"."\n'
+     'm "Next,{w=0.5} open the Files app and find my folder, \\"Monika After iOS\\"."\n'
      '    m "Put your music files in the \\"custom_bgm\\" folder in there..."'),
     ("script-topics.rpy",
      "right here with me, simply by pressing the 'm' key.\"",

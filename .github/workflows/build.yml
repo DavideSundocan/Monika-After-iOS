@@ -116,8 +116,8 @@ jobs:
 
       - name: App icon
         run: |
-          sips -s format png "$MAS_PROJECT/icon.icns" --out icon-src.png
-          sips -z 1024 1024 icon-src.png --out "$MAS_PROJECT/ios-icon.png"
+          # The "Monika After iOS" logo, 1024x1024 with no transparency.
+          cp ios/icon.png "$MAS_PROJECT/ios-icon.png"
 
       - name: Create Xcode project
         run: |
@@ -140,7 +140,7 @@ jobs:
           plist=xcode/Info.plist
           /usr/libexec/PlistBuddy -c "Add :UIFileSharingEnabled bool true" "$plist"
           /usr/libexec/PlistBuddy -c "Add :LSSupportsOpeningDocumentsInPlace bool true" "$plist"
-          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Monika After Story" "$plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Monika After iOS" "$plist"
 
       - name: Build
         run: |
