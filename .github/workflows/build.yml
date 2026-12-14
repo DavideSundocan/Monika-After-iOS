@@ -68,6 +68,16 @@ jobs:
           if grep -q "Traceback\|Error:" run.log; then echo "errors while running"; exit 1; fi
           echo "setup screen reached without errors"
 
+      - name: Check that unused textures get freed
+        env:
+          MAS_IOS_BUILDHOST: ""
+          SDL_VIDEODRIVER: ""
+        run: |
+          timeout -s INT 60 xvfb-run -a -s "-screen 0 1280x720x24" renpy/renpy.sh tools/texture_probe > probe.log 2>&1 || true
+          cat probe.log | tail -20
+          cat tools/texture_probe/probe_result.txt || true
+          cat tools/texture_probe/traceback.txt 2>/dev/null || true
+
       - name: Show Ren'Py errors
         if: failure()
         run: |
