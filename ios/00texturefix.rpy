@@ -22,14 +22,19 @@ python early:
         if hasattr(gt.Texture, "__del__"):
             return
 
+        _stats = { "not_loaded" : 0, "no_loader" : 0, "no_list" : 0, "freed" : 0 }
+        gt._mas_texture_fix_stats = _stats
+
         def __del__(self):
             try:
                 if not self.loaded:
+                    _stats["not_loaded"] += 1
                     return
 
                 draw = renpy.display.draw
                 loader = getattr(draw, "texture_loader", None)
                 if loader is None:
+                    _stats["no_loader"] += 1
                     return
 
                 # The loader's free list is private; it's the only list the
@@ -37,7 +42,10 @@ python early:
                 for r in gc.get_referents(loader):
                     if type(r) is list:
                         r.append(self.number)
+                        _stats["freed"] += 1
                         break
+                else:
+                    _stats["no_list"] += 1
             except Exception as e:
                 gt._mas_texture_fix_error = repr(e)
 
