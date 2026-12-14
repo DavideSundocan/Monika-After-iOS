@@ -24,6 +24,7 @@ The app needs three files from the **PC version** of Doki Doki Literature Club
 - `images.rpa`
 - `audio.rpa`
 - `fonts.rpa`
+- `scripts.rpa`
 
 Until they're found, the app shows a setup screen. In the Files app, copy them
 into **On My iPhone › Monika After Story › game**, then close the app fully
@@ -33,7 +34,7 @@ and reopen it. Don't copy `scripts.rpa`; it's ignored if you do.
 
 | Folder | What it's for |
 | --- | --- |
-| `game/` | The DDLC `.rpa` files |
+| `game/` | The four DDLC `.rpa` files |
 | `game/Submods/` | Submods: copy a submod's folder here and restart |
 | `characters/` | Gifts (`.gift` files) and notes from Monika, like on PC |
 | `piano_songs/` | Custom piano songs |

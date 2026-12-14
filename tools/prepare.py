@@ -61,7 +61,7 @@ def rewrite_basedir(game):
         # third-party python code never touches basedir; dev/ isn't shipped
         dirs[:] = [d for d in dirs if d not in ("python-packages", "dev")]
         for fn in files:
-            if not fn.endswith(".rpy") or fn == "00ios.rpy":
+            if not fn.endswith(".rpy") or fn in ("00ios.rpy", "zzzz_ios_last.rpy"):
                 continue
             path = os.path.join(root, fn)
             text = read(path)
@@ -120,8 +120,9 @@ def patch_mas(mas):
         fail("patches/renpy78-compat.patch doesn't apply to this MAS version")
     print("applied: renpy78-compat.patch")
 
-    shutil.copy(os.path.join(REPO, "ios", "00ios.rpy"), game)
-    print("added: 00ios.rpy")
+    for fn in ("00ios.rpy", "zzzz_ios_last.rpy"):
+        shutil.copy(os.path.join(REPO, "ios", fn), game)
+        print("added:", fn)
 
     rewrite_basedir(game)
     strip_coding_lines(game)
@@ -211,27 +212,15 @@ RENPY_SEARCHPATH_NEW = """    # Monika After Story iOS: load the player's DDLC a
 
 """ + RENPY_SEARCHPATH_OLD
 
-RENPY_ARCHIVES_OLD = """    renpy.config.archives.reverse()
-"""
-
-RENPY_ARCHIVES_NEW = """    renpy.config.archives.reverse()
-
-    # Monika After Story iOS: DDLC's own scripts clash with MAS's.
-    if renpy.ios:
-        renpy.config.archives = [ a for a in renpy.config.archives if a != "scripts" ]
-"""
-
-
 def patch_renpy(sdk):
     main = os.path.join(sdk, "renpy", "main.py")
     launcher = os.path.join(sdk, "renpy.py")
     if not (os.path.isfile(main) and os.path.isfile(launcher)):
         fail("{} doesn't look like a Ren'Py SDK".format(sdk))
-    if "Monika After Story iOS" in read(main):
+    if "Monika After Story iOS" in read(launcher):
         print("Ren'Py SDK already patched")
         return
     replace_once(launcher, RENPY_SEARCHPATH_OLD, RENPY_SEARCHPATH_NEW, "renpy: Documents/game search path")
-    replace_once(main, RENPY_ARCHIVES_OLD, RENPY_ARCHIVES_NEW, "renpy: skip DDLC scripts.rpa")
 
 
 def main():

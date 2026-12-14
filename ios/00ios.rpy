@@ -7,7 +7,8 @@
 # lives in the app's Documents folder, which is visible in the Files app
 # ("On My iPhone > Monika After Story"):
 #
-#   Documents/game/          images.rpa, audio.rpa, fonts.rpa from DDLC,
+#   Documents/game/          images.rpa, audio.rpa, fonts.rpa, scripts.rpa
+#                            from DDLC,
 #                            plus Submods/ (loaded at startup)
 #   Documents/characters/    gifts (.gift files), notes from Monika, etc.
 #   Documents/log/           MAS logs
@@ -39,28 +40,62 @@ python early:
 
     _mas_ios_setup_userdir()
 
-    # The DDLC archives MAS needs. scripts.rpa is deliberately absent: DDLC's
-    # own scripts clash with MAS and are skipped by the engine patch.
-    MAS_IOS_REQUIRED_ARCHIVES = ("images.rpa", "audio.rpa", "fonts.rpa")
+    # The DDLC archives MAS needs. MAS uses DDLC's own scripts (GUI settings,
+    # transforms...) as well as its art, music and fonts.
+    MAS_IOS_REQUIRED_ARCHIVES = ("images", "audio", "fonts", "scripts")
 
     def mas_ios_missing_archives():
         """
-        Returns the DDLC archives that could not be found in any search path.
-        Always empty off iOS (the PC install has its own checks).
+        Returns the DDLC archive files that weren't found at startup.
+        Always empty off iOS (MAS on PC has its own check).
         """
         if not renpy.ios:
             return []
 
-        missing = []
-        for fn in MAS_IOS_REQUIRED_ARCHIVES:
-            found = False
-            for dn in renpy.config.searchpath:
-                if os.path.exists(os.path.join(dn, fn)):
-                    found = True
-                    break
-            if not found:
-                missing.append(fn)
-        return missing
+        return [
+            a + ".rpa"
+            for a in MAS_IOS_REQUIRED_ARCHIVES
+            if a not in renpy.config.archives
+        ]
+
+    def mas_ios_trim_init(keep_options):
+        """
+        Drops MAS's init code, keeping only Ren'Py's own, this file and
+        (optionally) options.rpy. Called from the last script file to load.
+
+        Used when MAS can't start: on the build server (no DDLC files there,
+        but the scripts still get compiled and the build settings read), and
+        on a phone without the DDLC files (so the setup screen can show
+        instead of an error).
+        """
+        import sys
+
+        frame = sys._getframe()
+        while frame is not None and frame.f_code.co_name != "load_script":
+            frame = frame.f_back
+
+        if frame is None or "initcode" not in frame.f_locals:
+            raise Exception("MAS iOS: couldn't find the init code list")
+
+        initcode = frame.f_locals["initcode"]
+
+        def keep(entry):
+            fn = (getattr(entry[1], "filename", None) or "").replace("\\", "/")
+            if "/common/" in fn or fn.startswith("common/"):
+                return True
+            if fn.endswith("00ios.rpy") or fn.endswith("zzzz_ios_last.rpy"):
+                return True
+            if keep_options and fn.endswith("game/options.rpy"):
+                return True
+            return False
+
+        initcode[:] = [ entry for entry in initcode if keep(entry) ]
+
+    def mas_ios_finish_load():
+        if os.environ.get("MAS_IOS_BUILDHOST"):
+            mas_ios_trim_init(keep_options=True)
+        elif mas_ios_missing_archives():
+            mas_ios_trim_init(keep_options=False)
 
 
 # Shown instead of the game when the DDLC files are missing. Uses only the
@@ -93,22 +128,19 @@ screen mas_ios_missing_assets(missing):
         text "Doki Doki Literature Club files needed" style "mas_ios_text" size 42
         text "Monika After Story uses the art, music and fonts from your own copy of Doki Doki Literature Club. These files are missing:" style "mas_ios_text"
         text ", ".join(missing) style "mas_ios_text" color "#ffb3d9"
-        text "1. Download Doki Doki Literature Club (PC version) from ddlc.moe or Steam.\n2. Open its \"game\" folder and copy images.rpa, audio.rpa and fonts.rpa.\n3. In the Files app, paste them into:\n    On My iPhone > Monika After Story > game\n4. Close this app completely and open it again." style "mas_ios_text" text_align 0.0 xalign 0.0 size 26
+        text "1. Download Doki Doki Literature Club (PC version) from ddlc.moe or Steam.\n2. Open its \"game\" folder and copy images.rpa, audio.rpa, fonts.rpa and scripts.rpa.\n3. In the Files app, paste them into:\n    On My iPhone > Monika After Story > game\n4. Close this app completely and open it again." style "mas_ios_text" text_align 0.0 xalign 0.0 size 26
 
-        textbutton "Check again" style "mas_ios_button" text_style "mas_ios_button_text" xalign 0.5 action Return(True)
+        textbutton "Close app" style "mas_ios_button" text_style "mas_ios_button_text" xalign 0.5 action Return(True)
 
 label mas_ios_check_assets:
-    python:
-        _mas_ios_missing = mas_ios_missing_archives()
+    $ _mas_ios_missing = mas_ios_missing_archives()
 
-    while _mas_ios_missing:
+    if _mas_ios_missing:
+        # Archives are only read at startup, so after adding the files the
+        # app has to be reopened.
         call screen mas_ios_missing_assets(_mas_ios_missing)
-        python:
-            _mas_ios_missing = mas_ios_missing_archives()
-            # Archives are indexed at startup only, so files added while the
-            # app was running still need a restart to load.
-            if not _mas_ios_missing:
-                renpy.quit()
+        $ renpy.quit()
+
     return
 
 

@@ -9,6 +9,9 @@ env:
   # Last Ren'Py line that runs Python 2, which MAS is written in.
   RENPY_VERSION: "7.8.7"
   MAS_PROJECT: "mas/Monika After Story"
+  # No DDLC files on the build server: compile MAS's scripts and read the
+  # build settings, but skip MAS's startup code (see ios/00ios.rpy).
+  MAS_IOS_BUILDHOST: "1"
   SDL_VIDEODRIVER: dummy
   SDL_AUDIODRIVER: dummy
 
@@ -47,9 +50,6 @@ jobs:
 
       - name: Compile scripts
         run: renpy/renpy.sh "$MAS_PROJECT" compile
-
-      - name: Lint (report only)
-        run: renpy/renpy.sh "$MAS_PROJECT" lint || true
 
       - name: Show Ren'Py errors
         if: failure()
