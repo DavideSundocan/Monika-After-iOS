@@ -1,4 +1,4 @@
-# zz_ios.rpy
+# 00ios.rpy
 #
 # iOS support layer for Monika After Story.
 #

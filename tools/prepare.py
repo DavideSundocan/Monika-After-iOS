@@ -60,7 +60,7 @@ def rewrite_basedir(game):
         # third-party python code never touches basedir; dev/ isn't shipped
         dirs[:] = [d for d in dirs if d not in ("python-packages", "dev")]
         for fn in files:
-            if not fn.endswith(".rpy") or fn == "zz_ios.rpy":
+            if not fn.endswith(".rpy") or fn == "00ios.rpy":
                 continue
             path = os.path.join(root, fn)
             text = read(path)
@@ -78,8 +78,8 @@ def patch_mas(mas):
     if not os.path.isfile(os.path.join(game, "script-ch30.rpy")):
         fail("{} doesn't look like the 'Monika After Story' folder".format(mas))
 
-    shutil.copy(os.path.join(REPO, "ios", "zz_ios.rpy"), game)
-    print("added: zz_ios.rpy")
+    shutil.copy(os.path.join(REPO, "ios", "00ios.rpy"), game)
+    print("added: 00ios.rpy")
 
     rewrite_basedir(game)
 

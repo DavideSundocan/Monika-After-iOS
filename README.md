@@ -57,7 +57,7 @@ and reopen it. Don't copy `scripts.rpa`; it's ignored if you do.
 - `tools/prepare.py`: applies the iOS changes to MAS and to the Ren'Py engine.
   Every edit has to match exactly, so if a MAS update moves something, the
   build stops with a clear error instead of producing a broken app.
-- `ios/zz_ios.rpy`: the iOS layer (Files app folders, DDLC file check, piano
+- `ios/00ios.rpy`: the iOS layer (Files app folders, DDLC file check, piano
   touch controls, disabling desktop-only features).
 - `.github/workflows/build.yml`: builds with Ren'Py 7.8.7 (the last version that
   runs MAS's Python 2 code) and Xcode on GitHub's macOS runners.
