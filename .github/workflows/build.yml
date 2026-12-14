@@ -107,6 +107,17 @@ jobs:
           renpy/renpy.sh renpy/launcher ios_create "$PWD/$MAS_PROJECT" "$PWD/xcode"
           ls xcode
 
+      - name: Link against the Python that renios ships
+        run: |
+          # renios names the Python library after the Python running the
+          # launcher, which may not match the prebuilt library.
+          ls xcode/prebuilt/release | grep -i python || true
+          lib=$(ls xcode/prebuilt/release | sed -n 's/^lib\(python[0-9.]*\)\.a$/\1/p' | head -1)
+          [ -n "$lib" ] || { echo "no prebuilt libpython found"; exit 1; }
+          echo "using -l$lib"
+          sed -i '' -E "s/-lpython[0-9.]+/-l$lib/g" xcode/*.xcodeproj/project.pbxproj
+          grep -o -- "-lpython[0-9.]*" xcode/*.xcodeproj/project.pbxproj | sort -u
+
       - name: Make the app's files visible in the Files app
         run: |
           plist=xcode/Info.plist
