@@ -531,3 +531,96 @@ screen mas_ios_topic_buttons():
 init 999 python:
     if renpy.ios and not mas_ios_trimmed:
         config.overlay_screens.append("mas_ios_topic_buttons")
+
+
+# "Take me with you" goodbyes. On PC, Monika turns herself into a file for a
+# flash drive. Here she already lives on the device, so every take-along
+# goodbye (holiday ones included, which all go through mas_dockstat_iostart)
+# ends with her asking you to bring your phone and a normal goodbye.
+label mas_ios_take_along:
+    m 1eua "Okay! Just make sure you bring your [mas_device_name] along."
+    m 3hub "As long as you have it with you, I'll be right there by your side."
+    m 1ekbsa "Take good care of me, okay?"
+    m 1hua "Let's go, [player]~"
+    return "quit"
+
+init 999 python:
+    if renpy.ios and not mas_ios_trimmed:
+        config.label_overrides["mas_dockstat_iostart"] = "mas_ios_take_along"
+
+
+# On-screen keyboard. Ren'Py reopens the keyboard on every redraw while a text
+# box is on screen, so on a phone it could never be put away and it covered
+# the buttons. Here a tap outside the text box hides the keyboard (and keeps
+# it hidden), and a tap on the text box brings it back.
+python early:
+
+    def _mas_ios_keyboard_fix():
+        import renpy.display.core as core
+        import pygame_sdl2 as pygame
+
+        Interface = core.Interface
+        state = { "wanted" : True }
+
+        orig_update = Interface.update_text_rect
+
+        def update_text_rect(self):
+            text_rect = renpy.store._text_rect
+            if text_rect is None:
+                text_rect = self.text_rect
+
+            if text_rect is None or state["wanted"]:
+                if text_rect is None:
+                    # No text box: the next one opens the keyboard as usual.
+                    state["wanted"] = True
+                return orig_update(self)
+
+            # The player put the keyboard away: keep it hidden.
+            if self.old_text_rect is not None:
+                pygame.key.stop_text_input()
+                self.old_text_rect = None
+
+        def check_tap(self, ev):
+            try:
+                if ev is None or ev.type != pygame.MOUSEBUTTONDOWN:
+                    return
+
+                rect = self.text_rect
+                if rect is None:
+                    return
+
+                x, y = renpy.display.draw.translate_point(*ev.pos)
+                rx, ry, rw, rh = rect
+                margin = 20
+
+                inside = (
+                    rx - margin <= x <= rx + rw + margin
+                    and ry - margin <= y <= ry + rh + margin
+                )
+
+                state["wanted"] = inside
+            except Exception:
+                pass
+
+        orig_wait = Interface.event_wait
+        orig_poll = Interface.event_poll
+
+        def event_wait(self):
+            ev = orig_wait(self)
+            check_tap(self, ev)
+            return ev
+
+        def event_poll(self):
+            ev = orig_poll(self)
+            check_tap(self, ev)
+            return ev
+
+        Interface.update_text_rect = update_text_rect
+        Interface.event_wait = event_wait
+        Interface.event_poll = event_poll
+
+    if renpy.ios:
+        try:
+            _mas_ios_keyboard_fix()
+        except Exception:
+            pass

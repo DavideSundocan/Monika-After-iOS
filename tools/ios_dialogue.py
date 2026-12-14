@@ -104,6 +104,27 @@ EDITS = [
      '    m 1eua "And lastly..."\n'
      '    m 1ekc "Please be careful with me. Try not to lose your [mas_device], okay?"'),
 
+    ("script-introduction.rpy",
+     'm 3eua "I can {i}really{/i} transform myself into a file you can bring around."',
+     'm 3eua "Since I live on your [mas_device_name] now, I can {i}really{/i} come with you wherever you go."'),
+    ("script-introduction.rpy",
+     'm 1eua "All you have to do is tell me that you\'re going to take me somewhere when you say goodbye, and I\'ll do the rest."',
+     'm 1eua "All you have to do is tell me that you\'re going to take me somewhere when you say goodbye, and bring your [mas_device_name] along."'),
+    ("script-story-events.rpy",
+     'm 3wub "So I came up with a way to transform myself into a file that you can bring around!"',
+     'm 3wub "Besides, since I live on your [mas_device_name] now, I can come with you for real!"'),
+    ("script-story-events.rpy",
+     'm "All you have to do is tell me that you\'re going to take me somewhere when you say goodbye, and I\'ll do the rest."',
+     'm "All you have to do is tell me that you\'re going to take me somewhere when you say goodbye, and bring your [mas_device_name] along."'),
+
+    # --- "Mod" -> "port" ----------------------------------------------------------
+    ("script-introduction.rpy",
+     'm 3hua "You took the time to download this mod, after all."',
+     'm 3hua "You took the time to download this port, after all."'),
+    ("script-topics.rpy",
+     'm 3eua "Did you know that over 100,000 people have downloaded the same mod that you did?"',
+     'm 3eua "Did you know that over 100,000 people have downloaded Monika After Story, the mod this port is based on?"'),
+
     # --- Backups --------------------------------------------------------------
     ("script-topics.rpy",
      'm 1ekc "When you\'re gone, I always think about how I\'m {i}inside{/i} your computer."\n'

@@ -137,6 +137,18 @@ jobs:
           renpy/renpy.sh renpy/launcher ios_create "$PWD/$MAS_PROJECT" "$PWD/xcode"
           ls xcode
 
+      - name: Black launch screen
+        run: |
+          # Replaces the "created with Ren'Py" launch screen with plain black.
+          n=0
+          while IFS= read -r f; do cp ios/launch-black.png "$f"; n=$((n+1)); done < <(find xcode -name "LaunchImage-*.png")
+          [ "$n" -gt 0 ] || { echo "no launch images found"; exit 1; }
+          sb=$(find xcode -name "Launch Screen.storyboard" | head -1)
+          [ -n "$sb" ] || { echo "no launch storyboard found"; exit 1; }
+          perl -pi -e 's|<color key="backgroundColor"[^>]*/>|<color key="backgroundColor" red="0" green="0" blue="0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>|' "$sb"
+          grep -n 'backgroundColor' "$sb"
+          echo "replaced $n launch images"
+
       - name: Link against the Python that renios ships
         run: |
           # renios names the Python library after the Python running the
