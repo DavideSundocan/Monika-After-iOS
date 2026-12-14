@@ -106,6 +106,19 @@ jobs:
           cat tools/chess_probe/probe_result.txt
           grep -qx OK tools/chess_probe/probe_result.txt
 
+      - name: Check "leaving without saying goodbye" on leaving the app
+        env:
+          MAS_IOS_BUILDHOST: ""
+          SDL_VIDEODRIVER: ""
+          MAS_IOS_LEAVE_TEST: "1"
+        run: |
+          cp ios/00iosleave.rpy tools/leave_probe/game/
+          timeout -s INT 90 xvfb-run -a -s "-screen 0 1280x720x24" renpy/renpy.sh tools/leave_probe > leave.log 2>&1 || true
+          tail -20 leave.log
+          cat tools/leave_probe/traceback.txt 2>/dev/null || true
+          cat tools/leave_probe/probe_result.txt
+          grep -qx OK tools/leave_probe/probe_result.txt
+
       - name: Show Ren'Py errors
         if: failure()
         run: |
@@ -246,6 +259,7 @@ jobs:
           exe="$app/$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$app/Info.plist")"
           check 'nm -gU "$exe" | grep -q " _mas_sf_open$"' "chess engine built in and findable"
           check '[ -f "$base/game/00ioschess.rpyc" ]' "chess adapter included"
+          check '[ -f "$base/game/00iosleave.rpyc" ]' "leaving-the-app prompt included"
           [ "$bad" = 0 ] || exit 1
           mkdir Payload
           cp -R "$app" Payload/

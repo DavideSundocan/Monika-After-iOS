@@ -101,6 +101,11 @@ game was doing and how much memory it used in the seconds before.
   same version MAS uses) into the app instead. The engine only runs while
   you're playing: it starts when the board opens and shuts down, freeing its
   memory, when the board closes. Saved games go in the `chess_games` folder.
+- **Leaving without saying goodbye:** swiping up to the app switcher is the
+  phone version of clicking the window's X: when you come back, Monika asks
+  "Leaving without saying goodbye?" like on PC. iOS sends apps the same
+  signal for Notification Center, Control Center, calls and locking the
+  phone, so those ask too.
 - **Window reactions and desktop notifications:** off; they need a desktop.
 - **Updates:** the in-game updater is off. Install a newer `.ipa` instead.
   Saves are kept across updates as long as the app isn't deleted.
