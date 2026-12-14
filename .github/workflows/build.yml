@@ -1,0 +1,140 @@
+name: Build iOS app
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  # Last Ren'Py line that runs Python 2, which MAS is written in.
+  RENPY_VERSION: "7.8.7"
+  MAS_PROJECT: "mas/Monika After Story"
+  SDL_VIDEODRIVER: dummy
+  SDL_AUDIODRIVER: dummy
+
+jobs:
+  check:
+    name: Compile MAS on Ren'Py
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch Monika After Story (pinned in mas.lock)
+        run: |
+          sha=$(tr -d '[:space:]' < mas.lock)
+          git init -q mas
+          git -C mas fetch -q --depth 1 https://github.com/Monika-After-Story/MonikaModDev.git "$sha"
+          git -C mas checkout -q FETCH_HEAD
+
+      - name: Cache Ren'Py download
+        uses: actions/cache@v4
+        with:
+          path: ~/renpy-dl
+          key: renpy-${{ env.RENPY_VERSION }}-sdk
+
+      - name: Download Ren'Py SDK
+        run: |
+          mkdir -p ~/renpy-dl
+          f=~/renpy-dl/renpy-$RENPY_VERSION-sdk.tar.bz2
+          [ -f "$f" ] || curl -fL --retry 3 -o "$f" "https://www.renpy.org/dl/$RENPY_VERSION/renpy-$RENPY_VERSION-sdk.tar.bz2"
+          tar xjf "$f"
+          mv "renpy-$RENPY_VERSION-sdk" renpy
+
+      - name: Apply iOS changes
+        run: python3 tools/prepare.py --mas "$MAS_PROJECT" --renpy renpy
+
+      - name: Compile scripts
+        run: renpy/renpy.sh "$MAS_PROJECT" compile
+
+      - name: Lint (report only)
+        run: renpy/renpy.sh "$MAS_PROJECT" lint || true
+
+      - name: Show Ren'Py errors
+        if: failure()
+        run: |
+          for f in "$MAS_PROJECT"/traceback.txt "$MAS_PROJECT"/errors.txt "$MAS_PROJECT"/log.txt; do
+            [ -f "$f" ] && { echo "== $f"; cat "$f"; }
+          done
+          true
+
+  ios:
+    name: Build unsigned IPA
+    needs: check
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch Monika After Story (pinned in mas.lock)
+        run: |
+          sha=$(tr -d '[:space:]' < mas.lock)
+          git init -q mas
+          git -C mas fetch -q --depth 1 https://github.com/Monika-After-Story/MonikaModDev.git "$sha"
+          git -C mas checkout -q FETCH_HEAD
+
+      - name: Cache Ren'Py downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/renpy-dl
+          key: renpy-${{ env.RENPY_VERSION }}-sdk-renios
+
+      - name: Download Ren'Py SDK and renios
+        run: |
+          mkdir -p ~/renpy-dl
+          base="https://www.renpy.org/dl/$RENPY_VERSION"
+          sdk=~/renpy-dl/renpy-$RENPY_VERSION-sdk.tar.bz2
+          ios=~/renpy-dl/renpy-$RENPY_VERSION-renios.zip
+          [ -f "$sdk" ] || curl -fL --retry 3 -o "$sdk" "$base/renpy-$RENPY_VERSION-sdk.tar.bz2"
+          [ -f "$ios" ] || curl -fL --retry 3 -o "$ios" "$base/renpy-$RENPY_VERSION-renios.zip"
+          tar xjf "$sdk"
+          mv "renpy-$RENPY_VERSION-sdk" renpy
+          unzip -q "$ios" -d renpy
+          ls renpy
+
+      - name: Apply iOS changes
+        run: python3 tools/prepare.py --mas "$MAS_PROJECT" --renpy renpy
+
+      - name: App icon
+        run: |
+          sips -s format png "$MAS_PROJECT/icon.icns" --out icon-src.png
+          sips -z 1024 1024 icon-src.png --out "$MAS_PROJECT/ios-icon.png"
+
+      - name: Create Xcode project
+        run: |
+          renpy/renpy.sh renpy/launcher ios_create "$PWD/$MAS_PROJECT" "$PWD/xcode"
+          ls xcode
+
+      - name: Make the app's files visible in the Files app
+        run: |
+          plist=xcode/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :UIFileSharingEnabled bool true" "$plist"
+          /usr/libexec/PlistBuddy -c "Add :LSSupportsOpeningDocumentsInPlace bool true" "$plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Monika After Story" "$plist"
+
+      - name: Build
+        run: |
+          proj=$(ls -d xcode/*.xcodeproj | head -1)
+          scheme=$(xcodebuild -list -json -project "$proj" | python3 -c 'import json,sys; print(json.load(sys.stdin)["project"]["schemes"][0])')
+          echo "project=$proj scheme=$scheme"
+          xcodebuild -project "$proj" -scheme "$scheme" \
+            -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            PRODUCT_BUNDLE_IDENTIFIER=com.masios.monikaafterstory \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -n 200
+          exit ${PIPESTATUS[0]}
+
+      - name: Package IPA
+        run: |
+          app=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          [ -n "$app" ] || { echo "no .app built"; exit 1; }
+          mkdir Payload
+          cp -R "$app" Payload/
+          zip -qry MonikaAfterStory-unsigned.ipa Payload
+          ls -lh MonikaAfterStory-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MonikaAfterStory-unsigned-ipa
+          path: MonikaAfterStory-unsigned.ipa
+          if-no-files-found: error
