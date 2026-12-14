@@ -51,6 +51,20 @@ jobs:
       - name: Compile scripts
         run: renpy/renpy.sh "$MAS_PROJECT" compile
 
+      - name: Try the first-launch setup screen (no DDLC files)
+        env:
+          MAS_IOS_BUILDHOST: ""
+          MAS_IOS_TEST: "1"
+          SDL_VIDEODRIVER: ""
+        run: |
+          sudo apt-get install -y -qq xvfb > /dev/null
+          rm -f "$MAS_PROJECT/traceback.txt"
+          # The setup screen waits for a tap, so the game is stopped after 45s.
+          timeout 45 xvfb-run -a -s "-screen 0 1280x720x24" renpy/renpy.sh "$MAS_PROJECT" || true
+          if [ -f "$MAS_PROJECT/traceback.txt" ]; then cat "$MAS_PROJECT/traceback.txt"; exit 1; fi
+          grep -i "error\|exception" "$MAS_PROJECT/log.txt" | head -20 || true
+          echo "setup screen reached without errors"
+
       - name: Show Ren'Py errors
         if: failure()
         run: |

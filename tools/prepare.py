@@ -184,6 +184,25 @@ RENPY_SEARCHPATH_NEW = """    # Monika After Story iOS: load the player's DDLC a
 
 """ + RENPY_SEARCHPATH_OLD
 
+# Ren'Py's own log.txt / traceback.txt / errors.txt: on iOS put them in
+# Documents, so they can be opened from the Files app and sent in bug reports.
+RENPY_LOGDIR_OLD = """    if renpy.android:
+        return os.environ['ANDROID_PUBLIC']
+
+    return basedir
+"""
+
+RENPY_LOGDIR_NEW = """    if renpy.android:
+        return os.environ['ANDROID_PUBLIC']
+
+    # Monika After Story iOS: logs go where the Files app can see them.
+    if renpy.ios:
+        return os.path.expanduser("~/Documents")
+
+    return basedir
+"""
+
+
 def patch_renpy(sdk):
     main = os.path.join(sdk, "renpy", "main.py")
     launcher = os.path.join(sdk, "renpy.py")
@@ -193,6 +212,7 @@ def patch_renpy(sdk):
         print("Ren'Py SDK already patched")
         return
     replace_once(launcher, RENPY_SEARCHPATH_OLD, RENPY_SEARCHPATH_NEW, "renpy: Documents/game search path")
+    replace_once(launcher, RENPY_LOGDIR_OLD, RENPY_LOGDIR_NEW, "renpy: logs in Documents")
 
 
 def main():

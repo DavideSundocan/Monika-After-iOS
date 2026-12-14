@@ -49,7 +49,8 @@ python early:
         Returns the DDLC archive files that weren't found at startup.
         Always empty off iOS (MAS on PC has its own check).
         """
-        if not renpy.ios:
+        # MAS_IOS_TEST lets CI try the setup-screen path on Linux.
+        if not (renpy.ios or os.environ.get("MAS_IOS_TEST")):
             return []
 
         return [
@@ -57,6 +58,9 @@ python early:
             for a in MAS_IOS_REQUIRED_ARCHIVES
             if a not in renpy.config.archives
         ]
+
+    # True when MAS's own init code was skipped (see mas_ios_trim_init).
+    mas_ios_trimmed = False
 
     def mas_ios_trim_init():
         """
@@ -89,6 +93,9 @@ python early:
 
         initcode[:] = [ entry for entry in initcode if keep(entry) ]
 
+        global mas_ios_trimmed
+        mas_ios_trimmed = True
+
     def mas_ios_finish_load():
         if os.environ.get("MAS_IOS_BUILDHOST"):
             mas_ios_trim_init()
@@ -120,7 +127,7 @@ screen mas_ios_missing_assets(missing):
     vbox:
         xalign 0.5
         yalign 0.5
-        xmaximum 1100
+        xmaximum 1180
         spacing 26
 
         text "Doki Doki Literature Club files needed" style "mas_ios_text" size 42
@@ -142,16 +149,24 @@ label mas_ios_check_assets:
     return
 
 
+init -1 python:
+    # Without MAS's GUI settings (skipped when DDLC files are missing), use a
+    # sensible screen size for the setup screen.
+    if mas_ios_trimmed:
+        config.screen_width = 1280
+        config.screen_height = 720
+
+
 init 1 python:
     # Desktop-only features.
-    if renpy.ios:
+    if renpy.ios and not mas_ios_trimmed:
         # Window reactions and desktop notifications need win32 / X11.
         store.mas_windowreacts.can_show_notifs = False
         store.mas_windowreacts.can_do_windowreacts = False
 
 
 init 999 python:
-    if renpy.ios:
+    if renpy.ios and not mas_ios_trimmed:
         # The in-game updater downloads PC zips over the install; on iOS the
         # app is updated by installing a new .ipa instead.
         store.mas_updater.checkUpdate = lambda: None
@@ -164,7 +179,7 @@ init 999 python:
     # key is turned into the KEYDOWN / KEYUP that key's keyboard key would
     # send, so songs, scoring and Monika's reactions all work unchanged.
     # A hardware keyboard still works as before.
-    if renpy.ios:
+    if renpy.ios and not mas_ios_trimmed:
         import pygame
 
         _mas_ios_piano_event_orig = PianoDisplayable.event

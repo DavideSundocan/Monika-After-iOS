@@ -1,5 +1,5 @@
 diff --git a/Monika After Story/game/definitions.rpy b/Monika After Story/game/definitions.rpy
-index 8967218..e1fadbf 100644
+index 8967218..bd6b0ac 100644
 --- a/Monika After Story/game/definitions.rpy	
 +++ b/Monika After Story/game/definitions.rpy	
 @@ -71,7 +71,9 @@ python early:
@@ -13,17 +13,7 @@ index 8967218..e1fadbf 100644
          """
          Our string formatter that uses more
          advanced formatting rules compared to the RenPy one
-@@ -171,7 +173,8 @@ python early:
-             return obj, first
- 
-     # allows us to use a more advanced string formatting
--    renpy.substitutions.formatter = MASFormatter()
-+    # Ren'Py 7.8 evaluates [expressions] natively (config.interpolate_exprs).
-+    # renpy.substitutions.formatter = MASFormatter()
- 
-     def mas_with_statement(trans, always=False, paired=None, clear=True):
-         """
-@@ -220,7 +223,9 @@ python early:
+@@ -220,7 +222,9 @@ python early:
  
          return renpy.game.interface.do_with(trans, paired, clear=clear)
  
@@ -34,7 +24,7 @@ index 8967218..e1fadbf 100644
  
      def mas_find_target(self):
          """
-@@ -228,10 +233,12 @@ python early:
+@@ -228,10 +232,12 @@ python early:
          If this method can't find an image and it follows the pattern of Monika's sprites, it'll try to generate one.
  
          Main change to this function is the ability to auto generate displayables
@@ -48,7 +38,7 @@ index 8967218..e1fadbf 100644
              self.target = name
              return True
  
-@@ -239,11 +246,13 @@ python early:
+@@ -239,11 +245,13 @@ python early:
              name = tuple(name.split())
  
          def error(msg):
@@ -63,7 +53,7 @@ index 8967218..e1fadbf 100644
          args = [ ]
  
          while name:
-@@ -264,16 +273,12 @@ python early:
+@@ -264,16 +272,12 @@ python early:
                  and self.name[0] == "monika"
              ):
                  #If this is a Monika sprite and it doesn't exist, we should try to generate it
@@ -81,7 +71,7 @@ index 8967218..e1fadbf 100644
                  except:
                      error("Image '%s' not found." % ' '.join(self.name))
                      return False
-@@ -282,15 +287,22 @@ python early:
+@@ -282,15 +286,22 @@ python early:
                  error("Image '%s' not found." % ' '.join(self.name))
                  return False
  
@@ -105,7 +95,7 @@ index 8967218..e1fadbf 100644
  
          #Copy the old transform over.
          new_transform = self.target._target()
-@@ -508,7 +520,9 @@ python early:
+@@ -508,7 +519,9 @@ python early:
  
              self.paused = want_pause
  
@@ -116,6 +106,25 @@ index 8967218..e1fadbf 100644
  
  # uncomment this if you want syntax highlighting support on vim
  # init -1 python:
+diff --git a/Monika After Story/game/overrides.rpy b/Monika After Story/game/overrides.rpy
+index f5b9278..f48142c 100644
+--- a/Monika After Story/game/overrides.rpy	
++++ b/Monika After Story/game/overrides.rpy	
+@@ -20,4 +20,13 @@ init -10 python:
+ ## You'll need a block like this for creator defined screen language
+ ## Don't use this unless you know you need it
+ python early:
+-    pass
++    def verify_data_override(data, signatures, check_verifying=True):
++        """
++        Ren'Py 7.6+ only loads saves/persistent signed on this device.
++        Accept all of them, so players can move their MAS data between
++        devices (from the MAS team's r7.4 branch).
++        """
++        return True
++
++    import renpy.savetoken as _mas_savetoken
++    _mas_savetoken.verify_data = verify_data_override
 diff --git a/Monika After Story/game/script-islands-event.rpy b/Monika After Story/game/script-islands-event.rpy
 index 3b01c25..29b52e3 100644
 --- a/Monika After Story/game/script-islands-event.rpy	
@@ -129,3 +138,10 @@ index 3b01c25..29b52e3 100644
                          setattr(store.audio, "isld_isly_" + fn, audio_data)
  
          except Exception as e:
+diff --git a/Monika After Story/game/script_version.txt b/Monika After Story/game/script_version.txt
+new file mode 100644
+index 0000000..5e04962
+--- /dev/null
++++ b/Monika After Story/game/script_version.txt	
+@@ -0,0 +1 @@
++(6, 99, 12, 4)
