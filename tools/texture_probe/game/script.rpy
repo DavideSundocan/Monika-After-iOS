@@ -56,6 +56,10 @@ label start:
         out.append("after creating and dropping 50 textures: {}".format(after_del))
         out.append("after two frames: {}".format(after_frames))
         out.append("__del__ calls: {}".format(calls[0]))
+        refs = gc.get_referents(draw.texture_loader)
+        out.append("loader referents: {}".format([
+            (type(r).__name__, len(r) if hasattr(r, "__len__") else r) for r in refs
+        ]))
         out.append("LEAK" if after_frames[1] >= before[1] + 50 else "FREED")
 
         with open(os.path.join(config.basedir, "probe_result.txt"), "w") as f:
