@@ -13,6 +13,8 @@ env:
   # build settings, but skip MAS's startup code (see ios/00ios.rpy).
   MAS_IOS_BUILDHOST: "1"
   SDL_VIDEODRIVER: dummy
+  # Stockfish 8, the engine MAS plays chess with (tag sf_8).
+  STOCKFISH_COMMIT: "369eff437cc081eb4b8ab5f519cf3f86b79e87d0"
   SDL_AUDIODRIVER: dummy
 
 jobs:
@@ -30,6 +32,11 @@ jobs:
           git init -q mas
           git -C mas fetch -q --depth 1 https://github.com/Monika-After-Story/MonikaModDev.git "$sha"
           git -C mas checkout -q FETCH_HEAD
+
+      - name: Fetch Stockfish 8 (the chess engine MAS uses)
+        run: |
+          git clone -q --depth 1 --branch sf_8 https://github.com/official-stockfish/Stockfish.git stockfish
+          test "$(git -C stockfish rev-parse HEAD)" = "$STOCKFISH_COMMIT"
 
       - name: Cache Ren'Py download
         uses: actions/cache@v4
@@ -81,6 +88,24 @@ jobs:
           cat tools/texture_probe/probe_result.txt
           grep -qx FREED tools/texture_probe/probe_result.txt
 
+      - name: Check the built-in chess engine
+        env:
+          MAS_IOS_BUILDHOST: ""
+          SDL_VIDEODRIVER: ""
+        run: |
+          # The same engine code as the app, built for Linux, played through
+          # the same adapter MAS uses on iOS: each game must get moves and
+          # the engine must shut down afterwards.
+          CXXFLAGS="-fPIC -w" ios/stockfish/build.sh stockfish/src libmasstockfish.a
+          g++ -shared -o libmasstockfish.so -Wl,--whole-archive libmasstockfish.a -Wl,--no-whole-archive -lpthread
+          cp ios/00ioschess.rpy tools/chess_probe/game/
+          export MAS_CHESS_LIB="$PWD/libmasstockfish.so"
+          timeout -s INT 120 xvfb-run -a -s "-screen 0 1280x720x24" renpy/renpy.sh tools/chess_probe > chess.log 2>&1 || true
+          tail -20 chess.log
+          cat tools/chess_probe/traceback.txt 2>/dev/null || true
+          cat tools/chess_probe/probe_result.txt
+          grep -qx OK tools/chess_probe/probe_result.txt
+
       - name: Show Ren'Py errors
         if: failure()
         run: |
@@ -104,6 +129,11 @@ jobs:
           git init -q mas
           git -C mas fetch -q --depth 1 https://github.com/Monika-After-Story/MonikaModDev.git "$sha"
           git -C mas checkout -q FETCH_HEAD
+
+      - name: Fetch Stockfish 8 (the chess engine MAS uses)
+        run: |
+          git clone -q --depth 1 --branch sf_8 https://github.com/official-stockfish/Stockfish.git stockfish
+          test "$(git -C stockfish rev-parse HEAD)" = "$STOCKFISH_COMMIT"
 
       - name: Cache Ren'Py downloads
         uses: actions/cache@v4
@@ -136,6 +166,21 @@ jobs:
         run: |
           renpy/renpy.sh renpy/launcher ios_create "$PWD/$MAS_PROJECT" "$PWD/xcode"
           ls xcode
+
+      - name: Build Stockfish into the app
+        run: |
+          # iOS doesn't allow starting programs, so the chess engine is linked
+          # into the app (see ios/stockfish/mas_stockfish.cpp). It only runs
+          # while a game of chess is being played.
+          CXX="xcrun -sdk iphoneos clang++" AR="xcrun -sdk iphoneos ar" \
+          CXXFLAGS="-arch arm64 -miphoneos-version-min=13.0 -w" \
+            ios/stockfish/build.sh stockfish/src xcode/prebuilt/release/libmasstockfish.a
+          # -force_load keeps the engine even though nothing in the app's own
+          # code calls it (the game finds it at runtime).
+          perl -0pi -e 's/("-lrenpython",\n)(\s*)/$1$2"-Wl,-force_load,\$(SRCROOT)\/prebuilt\/release\/libmasstockfish.a",\n$2"-lc++",\n$2/g' xcode/*.xcodeproj/project.pbxproj
+          n=$(grep -c "libmasstockfish.a" xcode/*.xcodeproj/project.pbxproj)
+          [ "$n" -gt 0 ] || { echo "could not add the engine to the Xcode project"; exit 1; }
+          echo "engine linked into $n build configurations"
 
       - name: Black launch screen
         run: |
@@ -197,6 +242,9 @@ jobs:
           check '[ -z "$(find "$base/game" -name "stockfish*" -o -name "*.exe" -o -name "*.dll")" ]' "no desktop binaries"
           check '[ -z "$(find "$base/game" -name "*.rpa")" ]' "no DDLC archives"
           check '/usr/libexec/PlistBuddy -c "Print :UIFileSharingEnabled" "$app/Info.plist" | grep -q true' "Files app sharing on"
+          exe="$app/$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$app/Info.plist")"
+          check 'nm -gU "$exe" | grep -q " _mas_sf_open$"' "chess engine built in and findable"
+          check '[ -f "$base/game/00ioschess.rpyc" ]' "chess adapter included"
           [ "$bad" = 0 ] || exit 1
           mkdir Payload
           cp -R "$app" Payload/

@@ -96,8 +96,11 @@ game was doing and how much memory it used in the seconds before.
 - **Dialogue:** lines about your computer, flash drives or keyboard keys are
   reworded for your iPhone or iPad (the list is in `tools/ios_dialogue.py`).
   "Take me with you" works: she stays on your device, so just bring it along.
-- **Chess:** unavailable for now. PC MAS runs the Stockfish chess engine as a
-  separate program, which iOS doesn't allow.
+- **Chess:** works. PC MAS runs the Stockfish chess engine as a separate
+  program, which iOS doesn't allow, so the build compiles Stockfish 8 (the
+  same version MAS uses) into the app instead. The engine only runs while
+  you're playing: it starts when the board opens and shuts down, freeing its
+  memory, when the board closes. Saved games go in the `chess_games` folder.
 - **Window reactions and desktop notifications:** off; they need a desktop.
 - **Updates:** the in-game updater is off. Install a newer `.ipa` instead.
   Saves are kept across updates as long as the app isn't deleted.
@@ -124,6 +127,12 @@ an app store or IPA library.
   `tools/ios_dialogue.py` rewords lines about computers, flash drives and
   hotkeys for iPhone/iPad. `ios/zzzz_ios_last.rpy`
   runs last and describes what goes into the app.
+- `ios/stockfish/`: builds Stockfish 8 (downloaded from the official
+  Stockfish repository during the build) into the app, with a small bridge
+  that starts it for a game of chess and stops it afterwards.
+  `ios/00ioschess.rpy` connects MAS's chess to it. `tools/chess_probe` plays
+  a few games against the engine on every build to check it works and shuts
+  down properly.
 - `patches/renpy78-compat.patch`: fixes for running MAS on Ren'Py 7.8 (MAS
   was written for 6.99), partly based on the MAS team's own `r7.4` branch.
   MAS also runs in Ren'Py's 6.99 compatibility mode (`script_version.txt`).
@@ -134,3 +143,5 @@ To update MAS, put a newer commit hash from MonikaModDev in `mas.lock` and push.
 
 Monika After Story is a fan mod by the Monika After Story team, not affiliated
 with Team Salvato. Doki Doki Literature Club is © Team Salvato.
+Stockfish is free software by the Stockfish developers, licensed under the GNU
+GPL v3; its source is at https://github.com/official-stockfish/Stockfish.

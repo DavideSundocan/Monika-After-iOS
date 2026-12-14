@@ -120,7 +120,7 @@ def patch_mas(mas):
         fail("patches/renpy78-compat.patch doesn't apply to this MAS version")
     print("applied: renpy78-compat.patch")
 
-    for fn in ("00ios.rpy", "00texturefix.rpy", "zzzz_ios_last.rpy"):
+    for fn in ("00ios.rpy", "00ioschess.rpy", "00texturefix.rpy", "zzzz_ios_last.rpy"):
         shutil.copy(os.path.join(REPO, "ios", fn), game)
         print("added:", fn)
 
@@ -135,15 +135,33 @@ def patch_mas(mas):
         "splash: DDLC files check",
     )
 
-    # Chess runs the Stockfish engine as a separate program; iOS forbids that.
+    # Chess: PC MAS runs Stockfish as a separate program, which iOS forbids.
+    # The iOS build compiles Stockfish into the app instead (ios/stockfish/),
+    # and ios/00ioschess.rpy gives MAS an object that works like the process.
+    # Chess is only offered if the engine is actually in the app.
     replace_once(
         os.path.join(game, "zz_games.rpy"),
         "    def is_platform_good_for_chess():\n        import platform\n",
         "    def is_platform_good_for_chess():\n"
         "        if renpy.ios:\n"
-        "            return False\n"
+        "            return store.mas_ios_chess.available()\n"
         "        import platform\n",
-        "chess: no Stockfish on iOS",
+        "chess: offered when the built-in engine is present",
+    )
+    replace_once(
+        os.path.join(game, "chess.rpy"),
+        "            if renpy.windows:\n"
+        "                startupinfo = subprocess.STARTUPINFO()\n",
+        "            if renpy.ios:\n"
+        "                try:\n"
+        "                    self.stockfish = store.mas_ios_chess.open_engine()\n"
+        "                except Exception as ex:\n"
+        "                    mas_utils.mas_log.exception(ex)\n"
+        "                    renpy.jump(\"mas_chess_cannot_work_embarrassing\")\n"
+        "\n"
+        "            elif renpy.windows:\n"
+        "                startupinfo = subprocess.STARTUPINFO()\n",
+        "chess: use the built-in engine on iOS",
     )
 
     # MAS ships its own _ssl builds for old Ren'Py. The engine's Python has
