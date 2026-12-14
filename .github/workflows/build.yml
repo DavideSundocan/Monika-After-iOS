@@ -238,6 +238,7 @@ jobs:
           check '[ -f "$base/game/00ios.rpyc" ] && [ -f "$base/game/zzzz_ios_last.rpyc" ]' "iOS layer included"
           check '[ -f "$base/game/script_version.txt" ]' "6.99 compatibility mode"
           check 'grep -q "Monika After Story iOS" "$base/main.py"' "engine patched for Documents folder"
+          check 'grep -rq "/Documents/game" "$base/renpy"' "engine ignores PC copies of MAS's scripts"
           check '[ -z "$(find "$base/game" -name "*.rpy")" ]' "no script sources"
           check '[ -z "$(find "$base/game" -name "stockfish*" -o -name "*.exe" -o -name "*.dll")" ]' "no desktop binaries"
           check '[ -z "$(find "$base/game" -name "*.rpa")" ]' "no DDLC archives"

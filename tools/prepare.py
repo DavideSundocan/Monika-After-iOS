@@ -280,11 +280,33 @@ RENPY_LOGDIR_NEW = """    if renpy.android:
 """
 
 
+# renpy/script.py finds the game's scripts in every folder on the search path.
+# Players sometimes copy their whole PC game folder into Documents/game, which
+# brings a second (PC) copy of all of MAS's scripts. Load a script only from
+# the app if the app already has it; scripts that are new (submods) still load.
+RENPY_SCRIPTS_OLD = """            if (fn, dir) not in target:
+                target.append((fn, dir))
+"""
+
+RENPY_SCRIPTS_NEW = """            if (
+                renpy.ios
+                and dir is not None
+                and dir.replace("\\\\", "/").endswith("/Documents/game")
+                and any(f == fn and d is not None and d != dir for f, d in target)
+            ):
+                continue
+
+""" + RENPY_SCRIPTS_OLD
+
+
 def patch_renpy(sdk):
     main = os.path.join(sdk, "renpy", "main.py")
     launcher = os.path.join(sdk, "renpy.py")
     if not (os.path.isfile(main) and os.path.isfile(launcher)):
         fail("{} doesn't look like a Ren'Py SDK".format(sdk))
+    script = os.path.join(sdk, "renpy", "script.py")
+    if "/Documents/game" not in read(script):
+        replace_once(script, RENPY_SCRIPTS_OLD, RENPY_SCRIPTS_NEW, "renpy: app's own scripts win over copies in Documents/game")
     if "Monika After Story iOS" in read(launcher):
         print("Ren'Py SDK already patched")
         return

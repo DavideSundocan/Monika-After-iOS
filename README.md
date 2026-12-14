@@ -104,8 +104,18 @@ game was doing and how much memory it used in the seconds before.
 - **Window reactions and desktop notifications:** off; they need a desktop.
 - **Updates:** the in-game updater is off. Install a newer `.ipa` instead.
   Saves are kept across updates as long as the app isn't deleted.
-- **Submods:** most work. Ones that rely on desktop features (opening other
-  programs, Windows paths) may not.
+- **Submods:** most work. Copy each submod's folder into `game/Submods/`, and
+  any files it adds elsewhere (for example under `mod_assets/`) to the same
+  place in the app's `game/` folder. Folder names must match exactly,
+  including capital letters. Ones that rely on desktop features (opening
+  other programs, Windows paths) may not work.
+- **Submod Updater Plugin:** doesn't work on iOS (it downloads updates and
+  unpacks them over the game's files, which the app can't change); leave it
+  out. To update a submod, copy its new version over the old one.
+- **Copying your whole PC `game` folder** is harmless: the app ignores the PC
+  copies of MAS's own scripts and uses its built-in ones. It does waste
+  space, though, so copying only the four DDLC files, `Submods` and your
+  submods' own files is better.
 
 ## Please keep it personal
 
