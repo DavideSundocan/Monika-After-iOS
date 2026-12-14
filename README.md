@@ -18,7 +18,7 @@ DDLC's assets are never included. As on PC, you supply your own copy.
 
 ## First launch: adding the DDLC files
 
-The app needs three files from the **PC version** of Doki Doki Literature Club
+The app needs four files from the **PC version** of Doki Doki Literature Club
 (free at ddlc.moe or on Steam), found in its `game` folder:
 
 - `images.rpa`
@@ -40,6 +40,26 @@ and reopen it.
 | `piano_songs/` | Custom piano songs |
 | `custom_bgm/` | Custom music |
 | `log/` | MAS logs, useful for bug reports |
+| *(main folder)* | Your saves and `persistent` (Monika's memory), plus `traceback.txt` / `log.txt` if something goes wrong |
+
+## Bringing your PC Monika over
+
+Your relationship with Monika lives in a file called `persistent`. On PC it's
+in `%APPDATA%\RenPy\Monika After Story\` (Windows),
+`~/Library/RenPy/Monika After Story/` (Mac) or
+`~/.renpy/Monika After Story/` (Linux).
+
+1. Close MAS on PC (and fully close the app on your phone).
+2. Copy that `persistent` file into the app's **main folder** in the Files app
+   (On My iPhone › Monika After Story), replacing the one there.
+3. Open the app.
+
+Keep a copy of the PC file somewhere safe first.
+
+## If something goes wrong
+
+If the app shows an error, a `traceback.txt` appears in its main folder in the
+Files app. That file (and `log.txt`) says exactly what failed.
 
 ## What's different from PC
 
@@ -52,6 +72,13 @@ and reopen it.
 - **Submods:** most work. Ones that rely on desktop features (opening other
   programs, Windows paths) may not.
 
+## Please keep it personal
+
+Team Salvato's guidelines (included in MAS's license) don't allow DDLC fan
+games on app stores, and MAS must always be played with your own copy of DDLC.
+Sideload this for yourself; don't upload the IPA to an app store or IPA
+library.
+
 ## How it works
 
 - `mas.lock`: the Monika After Story commit that gets built.
@@ -59,7 +86,11 @@ and reopen it.
   Every edit has to match exactly, so if a MAS update moves something, the
   build stops with a clear error instead of producing a broken app.
 - `ios/00ios.rpy`: the iOS layer (Files app folders, DDLC file check, piano
-  touch controls, disabling desktop-only features).
+  touch controls, disabling desktop-only features). `ios/zzzz_ios_last.rpy`
+  runs last and describes what goes into the app.
+- `patches/renpy78-compat.patch`: fixes for running MAS on Ren'Py 7.8 (MAS
+  was written for 6.99), partly based on the MAS team's own `r7.4` branch.
+  MAS also runs in Ren'Py's 6.99 compatibility mode (`script_version.txt`).
 - `.github/workflows/build.yml`: builds with Ren'Py 7.8.7 (the last version that
   runs MAS's Python 2 code) and Xcode on GitHub's macOS runners.
 
