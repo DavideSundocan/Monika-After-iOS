@@ -14,6 +14,7 @@ import argparse
 import os
 import re
 import shutil
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -77,6 +78,18 @@ def patch_mas(mas):
     game = os.path.join(mas, "game")
     if not os.path.isfile(os.path.join(game, "script-ch30.rpy")):
         fail("{} doesn't look like the 'Monika After Story' folder".format(mas))
+
+    # Ren'Py 6.99 -> 7.8 compatibility fixes, kept as a normal diff against
+    # the commit in mas.lock (regenerate it when updating MAS).
+    patch = os.path.join(REPO, "patches", "renpy78-compat.patch")
+    try:
+        subprocess.check_call(
+            ["git", "apply", "--whitespace=nowarn", patch],
+            cwd=os.path.dirname(os.path.abspath(mas)),
+        )
+    except subprocess.CalledProcessError:
+        fail("patches/renpy78-compat.patch doesn't apply to this MAS version")
+    print("applied: renpy78-compat.patch")
 
     shutil.copy(os.path.join(REPO, "ios", "00ios.rpy"), game)
     print("added: 00ios.rpy")

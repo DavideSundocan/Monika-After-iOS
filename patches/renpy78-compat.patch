@@ -1,0 +1,131 @@
+diff --git a/Monika After Story/game/definitions.rpy b/Monika After Story/game/definitions.rpy
+index 8967218..e1fadbf 100644
+--- a/Monika After Story/game/definitions.rpy	
++++ b/Monika After Story/game/definitions.rpy	
+@@ -71,7 +71,9 @@ python early:
+     # clear this so no more traceback. We expect node loops anyway
+     renpy.execution.check_infinite_loop = dummy
+ 
+-    class MASFormatter(renpy.substitutions.Formatter):
++    import string
++
++    class MASFormatter(string.Formatter):
+         """
+         Our string formatter that uses more
+         advanced formatting rules compared to the RenPy one
+@@ -171,7 +173,8 @@ python early:
+             return obj, first
+ 
+     # allows us to use a more advanced string formatting
+-    renpy.substitutions.formatter = MASFormatter()
++    # Ren'Py 7.8 evaluates [expressions] natively (config.interpolate_exprs).
++    # renpy.substitutions.formatter = MASFormatter()
+ 
+     def mas_with_statement(trans, always=False, paired=None, clear=True):
+         """
+@@ -220,7 +223,9 @@ python early:
+ 
+         return renpy.game.interface.do_with(trans, paired, clear=clear)
+ 
+-    renpy.exports.with_statement = mas_with_statement
++    # Ren'Py 7.8's own with_statement already takes `always`; MAS's copy
++    # of the 6.99 version doesn't match 7.8's internals.
++    # renpy.exports.with_statement = mas_with_statement
+ 
+     def mas_find_target(self):
+         """
+@@ -228,10 +233,12 @@ python early:
+         If this method can't find an image and it follows the pattern of Monika's sprites, it'll try to generate one.
+ 
+         Main change to this function is the ability to auto generate displayables
++
++        (Based on Ren'Py 7.8's ImageReference.find_target.)
+         """
+         name = self.name
+ 
+-        if isinstance(name, renpy.display.core.Displayable):
++        if isinstance(name, renpy.display.displayable.Displayable):
+             self.target = name
+             return True
+ 
+@@ -239,11 +246,13 @@ python early:
+             name = tuple(name.split())
+ 
+         def error(msg):
+-            self.target = renpy.text.text.Text(msg, color=(255, 0, 0, 255), xanchor=0, xpos=0, yanchor=0, ypos=0)
++            self.target = renpy.text.text.Text(msg, style="_image_error")
+ 
+             if renpy.config.debug:
+                 raise Exception(msg)
+ 
++        target = None
++
+         args = [ ]
+ 
+         while name:
+@@ -264,16 +273,12 @@ python early:
+                 and self.name[0] == "monika"
+             ):
+                 #If this is a Monika sprite and it doesn't exist, we should try to generate it
+-                #We did some sanity checks, but just in case will use a try/except block
+                 try:
+-                    #Reset name
+                     name = self.name
+-                    #Generate
++                    args = [ ]
+                     store.mas_sprites.generate_images(name[1])
+-                    #Try to get the img again
+                     target = renpy.display.image.images[name]
+ 
+-                #If we somehow failed, show the exception and return False
+                 except:
+                     error("Image '%s' not found." % ' '.join(self.name))
+                     return False
+@@ -282,15 +287,22 @@ python early:
+                 error("Image '%s' not found." % ' '.join(self.name))
+                 return False
+ 
++        if name and (self._args.name == name):
++            error("Image '{}' refers to itself.".format(' '.join(name)))
++            return False
++
++        args += self._args.args
++
+         try:
+             a = self._args.copy(name=name, args=args)
+             self.target = target._duplicate(a)
+ 
+         except Exception as e:
+-            if renpy.config.debug:
++            if renpy.config.raise_image_exceptions:
+                 raise
+ 
+             error(str(e))
++            return False
+ 
+         #Copy the old transform over.
+         new_transform = self.target._target()
+@@ -508,7 +520,9 @@ python early:
+ 
+             self.paused = want_pause
+ 
+-    renpy.audio.audio.Channel.periodic = __mas_periodic_override
++    # This override is a copy of Ren'Py 6.99's audio loop and doesn't match
++    # 7.8's channel internals, so 7.8's own loop is used.
++    # renpy.audio.audio.Channel.periodic = __mas_periodic_override
+ 
+ # uncomment this if you want syntax highlighting support on vim
+ # init -1 python:
+diff --git a/Monika After Story/game/script-islands-event.rpy b/Monika After Story/game/script-islands-event.rpy
+index 3b01c25..29b52e3 100644
+--- a/Monika After Story/game/script-islands-event.rpy	
++++ b/Monika After Story/game/script-islands-event.rpy	
+@@ -1157,7 +1157,7 @@ init -25 python in mas_island_event:
+                 isly_data = IslandsDataDefinition.getDataFor("other_isly")
+                 if isly_data:
+                     for fn, fp in isly_data.fp_map.iteritems():
+-                        audio_data = store.MASAudioData(zip_file.read(fp), fp + ".ogg")
++                        audio_data = renpy.audio.audio.AudioData(zip_file.read(fp), fp + ".ogg")
+                         setattr(store.audio, "isld_isly_" + fn, audio_data)
+ 
+         except Exception as e:
