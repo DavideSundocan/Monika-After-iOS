@@ -134,7 +134,26 @@ python early:
                 where = "{}:{}".format(where[0], where[1]) if isinstance(where, tuple) else str(where)
             except Exception:
                 where = "?"
-            log("alive  mem {}  at {}".format(rss_mb(), where))
+            try:
+                tex_bytes, tex_count = renpy.exports.get_texture_size()
+                tex = "{}MB in {}".format(tex_bytes // (1024 * 1024), tex_count)
+            except Exception:
+                tex = "?"
+            try:
+                c = renpy.display.im.cache
+                cache = "{}MB/{}MB".format(
+                    c.get_total_size() * 4 // (1024 * 1024),
+                    c.cache_limit * 4 // (1024 * 1024),
+                )
+            except Exception:
+                cache = "?"
+            try:
+                import gc
+                gcinfo = "{} garbage {}".format(gc.get_count(), len(gc.garbage))
+            except Exception:
+                gcinfo = "?"
+            log("alive  mem {}  textures {}  imagecache {}  gc {}  at {}".format(
+                rss_mb(), tex, cache, gcinfo, where))
 
         renpy.config.periodic_callbacks.append(heartbeat)
 
@@ -307,6 +326,15 @@ init 1 python:
 
 init 999 python:
     if renpy.ios and not mas_ios_trimmed:
+        # Memory. MAS asks for an image cache of 64 screens, and Ren'Py's 6.99
+        # compatibility mode also keeps a CPU copy of every image next to its
+        # GPU texture. On a phone (where GPU memory counts against the app's
+        # limit) that grew until iOS closed the app. Use a fixed-size cache
+        # and keep images on the GPU only.
+        config.image_cache_size = None
+        config.image_cache_size_mb = 200
+        config.cache_surfaces = False
+
         # The in-game updater downloads PC zips over the install; on iOS the
         # app is updated by installing a new .ipa instead.
         store.mas_updater.checkUpdate = lambda: None
