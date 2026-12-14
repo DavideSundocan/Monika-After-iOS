@@ -135,8 +135,10 @@ python early:
             except Exception:
                 where = "?"
             try:
+                # Only the count is meaningful: Ren'Py's byte total isn't
+                # lowered by 00texturefix.rpy (it's private to the engine).
                 tex_bytes, tex_count = renpy.exports.get_texture_size()
-                tex = "{}MB in {}".format(tex_bytes // (1024 * 1024), tex_count)
+                tex = "{} live".format(tex_count)
             except Exception:
                 tex = "?"
             try:
