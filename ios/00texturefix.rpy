@@ -19,6 +19,11 @@ python early:
         import gc
         import renpy.gl2.gl2texture as gt
 
+        # In Ren'Py game code `list` is Ren'Py's rollback-aware list; the
+        # loader's free list is a plain Python list.
+        import __builtin__
+        plain_list = __builtin__.list
+
         if hasattr(gt.Texture, "__del__"):
             return
 
@@ -40,7 +45,7 @@ python early:
                 # The loader's free list is private; it's the only list the
                 # loader holds.
                 for r in gc.get_referents(loader):
-                    if type(r) is list:
+                    if type(r) is plain_list:
                         r.append(self.number)
                         _stats["freed"] += 1
                         break
