@@ -137,6 +137,9 @@ screen mas_ios_missing_assets(missing):
 
         textbutton "Close app" style "mas_ios_button" text_style "mas_ios_button_text" xalign 0.5 action Return(True)
 
+label mas_ios_quit:
+    return
+
 label mas_ios_check_assets:
     $ _mas_ios_missing = mas_ios_missing_archives()
 
@@ -155,6 +158,8 @@ init -1 python:
     if mas_ios_trimmed:
         config.screen_width = 1280
         config.screen_height = 720
+        # MAS's quit label saves MAS data, which isn't loaded here.
+        config.label_overrides["quit"] = "mas_ios_quit"
 
 
 init 1 python:

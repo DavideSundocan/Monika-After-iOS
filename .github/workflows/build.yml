@@ -60,9 +60,10 @@ jobs:
           sudo apt-get install -y -qq xvfb > /dev/null
           rm -f "$MAS_PROJECT/traceback.txt"
           # The setup screen waits for a tap, so the game is stopped after 45s.
-          timeout 45 xvfb-run -a -s "-screen 0 1280x720x24" renpy/renpy.sh "$MAS_PROJECT" || true
+          timeout -s INT 45 xvfb-run -a -s "-screen 0 1280x720x24" renpy/renpy.sh "$MAS_PROJECT" > run.log 2>&1 || true
+          cat run.log
           if [ -f "$MAS_PROJECT/traceback.txt" ]; then cat "$MAS_PROJECT/traceback.txt"; exit 1; fi
-          grep -i "error\|exception" "$MAS_PROJECT/log.txt" | head -20 || true
+          if grep -q "Traceback\|Error:" run.log; then echo "errors while running"; exit 1; fi
           echo "setup screen reached without errors"
 
       - name: Show Ren'Py errors
@@ -157,6 +158,19 @@ jobs:
         run: |
           app=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
           [ -n "$app" ] || { echo "no .app built"; exit 1; }
+          echo "== app contents"; ls "$app"
+          base="$app/base"
+          check() { if eval "$1"; then echo "ok: $2"; else echo "FAILED: $2"; bad=1; fi; }
+          bad=0
+          check '[ -f "$base/game/script-ch30.rpyc" ]' "MAS scripts compiled"
+          check '[ -f "$base/game/00ios.rpyc" ] && [ -f "$base/game/zzzz_ios_last.rpyc" ]' "iOS layer included"
+          check '[ -f "$base/game/script_version.txt" ]' "6.99 compatibility mode"
+          check 'grep -q "Monika After Story iOS" "$base/main.py"' "engine patched for Documents folder"
+          check '[ -z "$(find "$base/game" -name "*.rpy")" ]' "no script sources"
+          check '[ -z "$(find "$base/game" -name "stockfish*" -o -name "*.exe" -o -name "*.dll")" ]' "no desktop binaries"
+          check '[ -z "$(find "$base/game" -name "*.rpa")" ]' "no DDLC archives"
+          check '/usr/libexec/PlistBuddy -c "Print :UIFileSharingEnabled" "$app/Info.plist" | grep -q true' "Files app sharing on"
+          [ "$bad" = 0 ] || exit 1
           mkdir Payload
           cp -R "$app" Payload/
           zip -qry MonikaAfterStory-unsigned.ipa Payload
