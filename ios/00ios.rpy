@@ -40,6 +40,110 @@ python early:
 
     _mas_ios_setup_userdir()
 
+    # Diagnostics: Documents/ios_debug.txt (visible in the Files app).
+    # A heartbeat every 5 seconds (memory, current label), the call stack of
+    # anything that asks the game to quit, and a line when Python exits
+    # normally. If the app vanishes, the end of this file tells whether the
+    # game quit on purpose or was killed from outside Python.
+    def _mas_ios_debug_setup():
+        import time, atexit, traceback
+
+        path = os.path.join(renpy.config.mas_userdir, "ios_debug.txt")
+
+        try:
+            if os.path.getsize(path) > 512 * 1024:
+                os.remove(path)
+        except Exception:
+            pass
+
+        def log(msg):
+            try:
+                with open(path, "a") as f:
+                    f.write(time.strftime("%H:%M:%S ") + msg + "\n")
+            except Exception:
+                pass
+
+        def rss_mb():
+            # Current memory use, from the Mach task info (macOS/iOS).
+            try:
+                import ctypes, ctypes.util
+                libc = ctypes.CDLL(None)
+
+                class TaskVMInfo(ctypes.Structure):
+                    _fields_ = [
+                        ("virtual_size", ctypes.c_uint64),
+                        ("region_count", ctypes.c_int32),
+                        ("page_size", ctypes.c_int32),
+                        ("resident_size", ctypes.c_uint64),
+                        ("resident_size_peak", ctypes.c_uint64),
+                        ("device", ctypes.c_uint64),
+                        ("device_peak", ctypes.c_uint64),
+                        ("internal", ctypes.c_uint64),
+                        ("internal_peak", ctypes.c_uint64),
+                        ("external", ctypes.c_uint64),
+                        ("external_peak", ctypes.c_uint64),
+                        ("reusable", ctypes.c_uint64),
+                        ("reusable_peak", ctypes.c_uint64),
+                        ("purgeable_volatile_pmap", ctypes.c_uint64),
+                        ("purgeable_volatile_resident", ctypes.c_uint64),
+                        ("purgeable_volatile_virtual", ctypes.c_uint64),
+                        ("compressed", ctypes.c_uint64),
+                        ("compressed_peak", ctypes.c_uint64),
+                        ("compressed_lifetime", ctypes.c_uint64),
+                        ("phys_footprint", ctypes.c_uint64),
+                    ]
+
+                info = TaskVMInfo()
+                count = ctypes.c_uint32(ctypes.sizeof(info) // 4)
+                libc.mach_task_self.restype = ctypes.c_uint32
+                # TASK_VM_INFO = 22
+                kr = libc.task_info(
+                    libc.mach_task_self(), 22,
+                    ctypes.byref(info), ctypes.byref(count)
+                )
+                if kr != 0:
+                    return "?"
+                return "{}MB (peak {}MB)".format(
+                    info.phys_footprint // (1024 * 1024),
+                    info.resident_size_peak // (1024 * 1024),
+                )
+            except Exception as e:
+                return "? ({})".format(e)
+
+        log("=== app started")
+        atexit.register(lambda: log("python exited normally"))
+
+        import renpy.exports as _ex
+        orig_quit = _ex.quit
+
+        def quit_logged(*args, **kwargs):
+            log("quit requested:\n" + "".join(traceback.format_stack(limit=12)))
+            return orig_quit(*args, **kwargs)
+
+        _ex.quit = quit_logged
+
+        state = { "last" : 0.0 }
+
+        def heartbeat():
+            now = time.time()
+            if now - state["last"] < 5.0:
+                return
+            state["last"] = now
+            try:
+                where = renpy.game.context().current
+                where = "{}:{}".format(where[0], where[1]) if isinstance(where, tuple) else str(where)
+            except Exception:
+                where = "?"
+            log("alive  mem {}  at {}".format(rss_mb(), where))
+
+        renpy.config.periodic_callbacks.append(heartbeat)
+
+    if renpy.ios:
+        try:
+            _mas_ios_debug_setup()
+        except Exception:
+            pass
+
     # DDLC's and MAS's screens were only designed for the PC layout; the
     # phone/tablet layout variants move the textbox and resize text. Use the
     # PC layout everywhere. (Touch input is unaffected: that was decided when

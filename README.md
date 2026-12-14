@@ -61,6 +61,9 @@ Keep a copy of the PC file somewhere safe first.
 If the app shows an error, a `traceback.txt` appears in its main folder in the
 Files app. That file (and `log.txt`) says exactly what failed.
 
+If the app closes by itself, `ios_debug.txt` in the same folder shows what the
+game was doing and how much memory it used in the seconds before.
+
 ## What's different from PC
 
 - **Piano:** tap the keys on screen. A hardware keyboard works too.
