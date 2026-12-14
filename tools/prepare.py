@@ -161,6 +161,12 @@ def patch_mas(mas):
         "ssl: use built-in module on iOS",
     )
 
+    # Phone/tablet wording for lines about computers, flash drives, hotkeys.
+    sys.path.insert(0, HERE)
+    import ios_dialogue
+    for fn, old, new in ios_dialogue.EDITS:
+        replace_once(os.path.join(game, fn), old, new, "dialogue: {}: {}".format(fn, old.strip().splitlines()[0][:50]))
+
 
 
 # --------------------------------------------------------------------------

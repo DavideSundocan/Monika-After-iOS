@@ -28,7 +28,7 @@ python early:
 
         userdir = userdir.replace("\\", "/")
 
-        for sub in ("game", "game/Submods", "characters", "log"):
+        for sub in ("game", "game/Submods", "characters", "log", "custom_bgm"):
             path = os.path.join(userdir, sub)
             try:
                 if not os.path.isdir(path):
@@ -44,6 +44,20 @@ python early:
     # phone/tablet layout variants move the textbox and resize text. Use the
     # PC layout everywhere. (Touch input is unaffected: that was decided when
     # the engine started.)
+    #
+    # First note what kind of device this is, for Monika's dialogue:
+    # "[mas_device]" is phone/tablet, "[mas_device_name]" iPhone/iPad.
+    # (Ren'Py asks iOS for the device type and records it as a variant.)
+    if renpy.ios and "tablet" in renpy.config.variants:
+        mas_device = "tablet"
+        mas_device_name = "iPad"
+    elif renpy.ios:
+        mas_device = "phone"
+        mas_device_name = "iPhone"
+    else:
+        mas_device = "computer"
+        mas_device_name = "computer"
+
     if renpy.ios:
         renpy.config.variants[:] = [
             v for v in renpy.config.variants
@@ -255,3 +269,45 @@ init 999 python:
             return _mas_ios_piano_event_orig(self, ev, x, y, st)
 
         PianoDisplayable.event = _mas_ios_piano_event
+
+
+# Touch buttons for bookmarking a topic or asking Monika not to bring it up
+# again. On PC those are the 'b' and 'x' keys; a phone has no keyboard. They
+# appear on the right while Monika is talking about a topic, styled like the
+# Talk/Extra/Music/Play buttons on the left, and do exactly what the keys do.
+init python:
+    def mas_ios_topic_buttons_visible():
+        try:
+            if not (store.mas_hotkeys.bookmark_enabled or store.mas_hotkeys.derandom_enabled):
+                return False
+            if not mas_HKAllowHotkey():
+                return False
+            ev_label = persistent.current_monikatopic
+            if not ev_label:
+                return False
+            ev = mas_getEV(ev_label)
+            return ev is not None and ev.prompt != ev_label
+        except Exception:
+            return False
+
+screen mas_ios_topic_buttons():
+    zorder 50
+    style_prefix "hkb"
+
+    if mas_ios_topic_buttons_visible():
+        vbox:
+            xanchor 1.0
+            xpos 0.95
+            yanchor 1.0
+            ypos 715
+
+            textbutton _("Bookmark"):
+                xysize (140, 35)
+                action Function(_mas_hk_bookmark_topic)
+            textbutton _("Avoid"):
+                xysize (140, 35)
+                action Function(_mas_hk_derandom_topic)
+
+init 999 python:
+    if renpy.ios and not mas_ios_trimmed:
+        config.overlay_screens.append("mas_ios_topic_buttons")

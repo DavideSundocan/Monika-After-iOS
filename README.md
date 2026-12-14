@@ -64,6 +64,11 @@ Files app. That file (and `log.txt`) says exactly what failed.
 ## What's different from PC
 
 - **Piano:** tap the keys on screen. A hardware keyboard works too.
+- **Bookmark / Avoid:** while Monika talks about a topic, two buttons on the
+  right do what the `b` and `x` keys do on PC.
+- **Dialogue:** lines about your computer, flash drives or keyboard keys are
+  reworded for your iPhone or iPad (the list is in `tools/ios_dialogue.py`).
+  "Take me with you" works: she stays on your device, so just bring it along.
 - **Chess:** unavailable for now. PC MAS runs the Stockfish chess engine as a
   separate program, which iOS doesn't allow.
 - **Window reactions and desktop notifications:** off; they need a desktop.
