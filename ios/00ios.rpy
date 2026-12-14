@@ -40,6 +40,20 @@ python early:
 
     _mas_ios_setup_userdir()
 
+    # DDLC's and MAS's screens were only designed for the PC layout; the
+    # phone/tablet layout variants move the textbox and resize text. Use the
+    # PC layout everywhere. (Touch input is unaffected: that was decided when
+    # the engine started.)
+    if renpy.ios:
+        renpy.config.variants[:] = [
+            v for v in renpy.config.variants
+            if v not in ("small", "medium", "phone", "tablet", "mobile", "touch", "ios")
+        ]
+        if "large" not in renpy.config.variants:
+            renpy.config.variants.insert(0, "large")
+        if "pc" not in renpy.config.variants:
+            renpy.config.variants.insert(0, "pc")
+
     # The DDLC archives MAS needs. MAS uses DDLC's own scripts (GUI settings,
     # transforms...) as well as its art, music and fonts.
     MAS_IOS_REQUIRED_ARCHIVES = ("images", "audio", "fonts", "scripts")

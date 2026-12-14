@@ -106,6 +106,19 @@ index 8967218..bd6b0ac 100644
  
  # uncomment this if you want syntax highlighting support on vim
  # init -1 python:
+diff --git a/Monika After Story/game/import_ddlc.rpy b/Monika After Story/game/import_ddlc.rpy
+index f345195..a4e6f48 100644
+--- a/Monika After Story/game/import_ddlc.rpy	
++++ b/Monika After Story/game/import_ddlc.rpy	
+@@ -104,7 +104,7 @@ label import_ddlc_persistent:
+         ddlc_persistent = None
+         try:
+             with open(ddlc_save_path, "rb") as ddlc_pfile:
+-                ddlc_persistent = mas_dockstat.cPickle.loads(ddlc_pfile.read().decode("zlib"))
++                ddlc_persistent = mas_dockstat.cPickle.loads(__import__("zlib").decompressobj().decompress(ddlc_pfile.read()))
+ 
+         except Exception as e:
+             store.mas_utils.mas_log.error("Failed to read/decode DDLC persistent: {0}".format(e))
 diff --git a/Monika After Story/game/overrides.rpy b/Monika After Story/game/overrides.rpy
 index f5b9278..f48142c 100644
 --- a/Monika After Story/game/overrides.rpy	
@@ -145,3 +158,19 @@ index 0000000..5e04962
 +++ b/Monika After Story/game/script_version.txt	
 @@ -0,0 +1 @@
 +(6, 99, 12, 4)
+diff --git a/Monika After Story/game/zz_backup.rpy b/Monika After Story/game/zz_backup.rpy
+index 23973d2..603df31 100644
+--- a/Monika After Story/game/zz_backup.rpy	
++++ b/Monika After Story/game/zz_backup.rpy	
+@@ -109,7 +109,10 @@ python early in mas_per_check:
+         per_file = None
+         try:
+             per_file = file(_tp_persistent, "rb")
+-            per_data = per_file.read().decode("zlib")
++            # Ren'Py 7.6+ appends a signature after the compressed data;
++            # decompressobj stops at the end of the zlib stream.
++            import zlib
++            per_data = zlib.decompressobj().decompress(per_file.read())
+             per_file.close()
+             actual_data = cPickle.loads(per_data)
+ 
