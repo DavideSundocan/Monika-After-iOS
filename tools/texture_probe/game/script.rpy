@@ -17,6 +17,24 @@ label start:
         out.append("Texture has __del__: {}".format(hasattr(gt.Texture, "__del__")))
         out.append("GLTexture has __del__: {}".format(hasattr(gt.GLTexture, "__del__")))
 
+        import sys
+        calls = [0]
+        if hasattr(gt.Texture, "__del__"):
+            _orig_del = gt.Texture.__del__
+            def _counting_del(self):
+                calls[0] += 1
+                _orig_del(self)
+            gt.Texture.__del__ = _counting_del
+
+        s0 = pygame.Surface((64, 64), pygame.SRCALPHA)
+        t0 = draw.load_texture(s0)
+        out.append("load_texture returns: {}".format(type(t0).__name__))
+        t0.load()
+        out.append("refcount after load: {}".format(sys.getrefcount(t0)))
+        out.append("referrers: {}".format([type(r).__name__ for r in gc.get_referrers(t0)]))
+        out.append("loaded: {} number: {}".format(t0.loaded, t0.number))
+        del t0
+
         before = renpy.get_texture_size()
 
         for i in range(50):
@@ -37,6 +55,7 @@ label start:
         out.append("before: {}".format(before))
         out.append("after creating and dropping 50 textures: {}".format(after_del))
         out.append("after two frames: {}".format(after_frames))
+        out.append("__del__ calls: {}".format(calls[0]))
         out.append("LEAK" if after_frames[1] >= before[1] + 50 else "FREED")
 
         with open(os.path.join(config.basedir, "probe_result.txt"), "w") as f:
