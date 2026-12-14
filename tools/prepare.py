@@ -164,6 +164,41 @@ def patch_mas(mas):
         "chess: use the built-in engine on iOS",
     )
 
+    # Custom clothes, hair and accessories (spritepacks) are described by
+    # .json files in mod_assets/monika/j. MAS lists that folder directly on
+    # disk, so on iOS it would only see the app's own copy; also read the
+    # ones the player copied into Documents/game (their images are found
+    # through Ren'Py's search path, which already includes Documents/game).
+    replace_once(
+        os.path.join(game, "zz_spritejsons.rpy"),
+        "        json_files = sprite_station.getPackageList(\".json\")\n"
+        "\n"
+        "        if len(json_files) < 1:\n"
+        "            return\n"
+        "\n"
+        "        # otherwise we have stuff\n"
+        "        for j_obj in json_files:\n"
+        "            j_path = sprite_station.station + j_obj\n",
+        "        json_files = sprite_station.getPackageList(\".json\")\n"
+        "        j_paths = [ sprite_station.station + j_obj for j_obj in json_files ]\n"
+        "\n"
+        "        # Monika After iOS: spritepacks copied into the Files app.\n"
+        "        if renpy.ios:\n"
+        "            import os\n"
+        "            ios_j = os.path.join(os.path.expanduser(\"~/Documents\"), \"game\", \"mod_assets\", \"monika\", \"j\")\n"
+        "            if os.path.isdir(ios_j):\n"
+        "                for j_obj in sorted(os.listdir(ios_j)):\n"
+        "                    if j_obj.lower().endswith(\".json\") and j_obj not in json_files:\n"
+        "                        j_paths.append(os.path.join(ios_j, j_obj))\n"
+        "\n"
+        "        if len(j_paths) < 1:\n"
+        "            return\n"
+        "\n"
+        "        # otherwise we have stuff\n"
+        "        for j_path in j_paths:\n",
+        "sprites: also load spritepacks from Documents/game",
+    )
+
     # MAS ships its own _ssl builds for old Ren'Py. The engine's Python has
     # ssl built in on iOS, so use that.
     replace_once(
