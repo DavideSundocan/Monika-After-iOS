@@ -73,10 +73,13 @@ jobs:
           MAS_IOS_BUILDHOST: ""
           SDL_VIDEODRIVER: ""
         run: |
+          # Same fix as the app (Ren'Py 7.8 never frees textures otherwise).
+          cp ios/00texturefix.rpy tools/texture_probe/game/
           timeout -s INT 60 xvfb-run -a -s "-screen 0 1280x720x24" renpy/renpy.sh tools/texture_probe > probe.log 2>&1 || true
-          cat probe.log | tail -20
-          cat tools/texture_probe/probe_result.txt || true
+          tail -20 probe.log
           cat tools/texture_probe/traceback.txt 2>/dev/null || true
+          cat tools/texture_probe/probe_result.txt
+          grep -qx FREED tools/texture_probe/probe_result.txt
 
       - name: Show Ren'Py errors
         if: failure()

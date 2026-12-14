@@ -1,0 +1,49 @@
+# 00texturefix.rpy
+#
+# Fixes GPU memory never being released in Ren'Py 7.8 (the Python 2 line).
+#
+# Ren'Py frees a texture's GPU memory from GLTexture.__del__. In 7.8's
+# compiled engine that method doesn't exist under Python 2 (Cython turns
+# __del__ into a Python 3-only hook), so every image ever drawn stays in
+# GPU memory. MAS redraws Monika from many full-size layers, which used up
+# an iPhone's memory in about a minute. CI checks this with
+# tools/texture_probe.
+#
+# The fix puts back the original behaviour: when a texture object goes away,
+# queue its OpenGL texture number on the loader's free list, which Ren'Py
+# already empties (glDeleteTextures) once per frame.
+
+python early:
+
+    def _mas_texture_fix():
+        import gc
+        import renpy.gl2.gl2texture as gt
+
+        if hasattr(gt.Texture, "__del__"):
+            return
+
+        def __del__(self):
+            try:
+                if not self.loaded:
+                    return
+
+                draw = renpy.display.draw
+                loader = getattr(draw, "texture_loader", None)
+                if loader is None:
+                    return
+
+                # The loader's free list is private; it's the only list the
+                # loader holds.
+                for r in gc.get_referents(loader):
+                    if type(r) is list:
+                        r.append(self.number)
+                        break
+            except Exception:
+                pass
+
+        gt.Texture.__del__ = __del__
+
+    try:
+        _mas_texture_fix()
+    except Exception:
+        pass
