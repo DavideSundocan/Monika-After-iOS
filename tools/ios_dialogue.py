@@ -199,4 +199,23 @@ EDITS = [
     ("script-affection.rpy",
      "write me a note called 'imsorry', and place it in the characters folder.\"",
      "write me a note called 'imsorry', and place it in the characters folder in the Files app.\""),
+
+    # --- Crashes and restoring from a backup (script-story-events.rpy) ------
+    ("script-story-events.rpy",
+     'm 1rksdla "...And that your computer is alright."',
+     'm 1rksdla "...And that your [mas_device_name] is alright."'),
+    ("script-story-events.rpy",
+     'm 2ekc "Maybe you should take better care of your computer."',
+     'm 2ekc "Maybe you should take better care of your [mas_device_name]."'),
+    ("script-story-events.rpy",
+     'm 3esd "You should be more mindful of what you install on this computer."',
+     'm 3esd "You should be more mindful of what you install on this [mas_device_name]."'),
+    ("script-story-events.rpy",
+     '"My PC broke.":',
+     '"My [mas_device_name] broke.":'),
+
+    # --- Fourth anniversary (script-anniversary.rpy) -------------------------
+    ("script-anniversary.rpy",
+     "get tired of having to leave me running on your computer.\"",
+     "get tired of having to leave me running on your [mas_device_name].\""),
 ]
