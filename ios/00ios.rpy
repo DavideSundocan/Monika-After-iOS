@@ -58,13 +58,13 @@ python early:
             if a not in renpy.config.archives
         ]
 
-    def mas_ios_trim_init(keep_options):
+    def mas_ios_trim_init():
         """
-        Drops MAS's init code, keeping only Ren'Py's own, this file and
-        (optionally) options.rpy. Called from the last script file to load.
+        Drops MAS's init code, keeping only Ren'Py's own and the iOS files.
+        Called from the last script file to load.
 
         Used when MAS can't start: on the build server (no DDLC files there,
-        but the scripts still get compiled and the build settings read), and
+        but the scripts still get compiled), and
         on a phone without the DDLC files (so the setup screen can show
         instead of an error).
         """
@@ -85,17 +85,15 @@ python early:
                 return True
             if fn.endswith("00ios.rpy") or fn.endswith("zzzz_ios_last.rpy"):
                 return True
-            if keep_options and fn.endswith("game/options.rpy"):
-                return True
             return False
 
         initcode[:] = [ entry for entry in initcode if keep(entry) ]
 
     def mas_ios_finish_load():
         if os.environ.get("MAS_IOS_BUILDHOST"):
-            mas_ios_trim_init(keep_options=True)
+            mas_ios_trim_init()
         elif mas_ios_missing_archives():
-            mas_ios_trim_init(keep_options=False)
+            mas_ios_trim_init()
 
 
 # Shown instead of the game when the DDLC files are missing. Uses only the

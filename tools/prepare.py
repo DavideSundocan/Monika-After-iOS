@@ -161,34 +161,6 @@ def patch_mas(mas):
         "ssl: use built-in module on iOS",
     )
 
-    # MAS puts its files in a PC mod zip. Put them in the normal "all" file
-    # list so the iOS package includes them, and leave out desktop binaries
-    # and sources (the compiled .rpyc files are what ships).
-    options = os.path.join(game, "options.rpy")
-    text = read(options)
-    text, n = re.subn(
-        r"build\.classify\((.+?),\s*build\.name\)",
-        r'build.classify(\1, "all")',
-        text,
-    )
-    if n < 5:
-        fail("options.rpy: expected MAS build.classify rules, found {}".format(n))
-    write(options, text)
-    replace_once(
-        options,
-        '    build.classify("game/gui/**", "all")',
-        "    # iOS: no desktop binaries or script sources in the app\n"
-        '    build.classify("game/mod_assets/games/chess/stockfish*", None)\n'
-        '    build.classify("game/python-packages/ssl/**", None)\n'
-        '    build.classify("game/**.pyd", None)\n'
-        '    build.classify("game/**.dll", None)\n'
-        '    build.classify("game/**.so", None)\n'
-        '    build.classify("game/**.exe", None)\n'
-        '    build.classify("game/**.rpy", None)\n'
-        '    build.classify("game/**.rpyc", "all")\n'
-        '    build.classify("game/gui/**", "all")',
-        "options: iOS file lists",
-    )
 
 
 # --------------------------------------------------------------------------

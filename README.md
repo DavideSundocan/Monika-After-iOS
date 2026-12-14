@@ -28,7 +28,7 @@ The app needs three files from the **PC version** of Doki Doki Literature Club
 
 Until they're found, the app shows a setup screen. In the Files app, copy them
 into **On My iPhone › Monika After Story › game**, then close the app fully
-and reopen it. Don't copy `scripts.rpa`; it's ignored if you do.
+and reopen it.
 
 ## Files app folders
 
