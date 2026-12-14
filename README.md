@@ -61,10 +61,17 @@ Tap the new line to watch it. A build has two parts:
 You can close the page and come back; it keeps going. When both parts have
 a green ✓, it's done.
 
-**If it says Cancelled or Failed:** GitHub's Macs are sometimes too busy and
-the second part gives up before starting. Open the run, press
-**Re-run jobs** › **Re-run failed jobs** (top right), and wait again. If it
-fails the same way twice, open an issue here with a screenshot.
+**If it says Cancelled or Failed** (for example "The job was not acquired by
+Runner" or "Internal server error"): GitHub's Macs were too busy and the
+second part gave up before starting. It's not something you did wrong.
+
+- Open the run and press **Re-run jobs** › **Re-run failed jobs** (top
+  right), and wait again.
+- If it keeps happening, start a new build with the other kind of Mac: in
+  step 3, the **Run workflow** box has a **Which kind of GitHub Mac builds
+  the app** setting. It's **intel** by default; pick **apple-silicon** (or
+  back), then press **Run workflow**.
+- If it still fails, open an issue here with a link to the run.
 
 ### 5. Download the IPA
 

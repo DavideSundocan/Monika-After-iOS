@@ -4,6 +4,14 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      mac:
+        description: "Which kind of GitHub Mac builds the app (switch if one keeps getting cancelled)"
+        type: choice
+        default: intel
+        options:
+          - intel
+          - apple-silicon
 
 env:
   # Last Ren'Py line that runs Python 2, which MAS is written in.
@@ -130,7 +138,10 @@ jobs:
   ios:
     name: Build unsigned IPA
     needs: check
-    runs-on: macos-15
+    # GitHub's Apple Silicon Macs are often too busy, so builds wait and get
+    # cancelled ("The job was not acquired by Runner"). The Intel ones build
+    # the same app; they're the default. Run workflow lets you pick.
+    runs-on: ${{ inputs.mac == 'apple-silicon' && 'macos-15' || 'macos-15-intel' }}
     steps:
       # actions/checkout can't fetch SHA-256 repositories like this one.
       - name: Check out
