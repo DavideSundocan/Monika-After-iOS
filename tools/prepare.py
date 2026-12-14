@@ -173,6 +173,47 @@ def patch_mas(mas):
         "backup: versionless persistent is a fresh start",
     )
 
+    # Branding: "Monika After iOS" name and logo in the game itself.
+    # (config.save_directory stays "Monika After Story" so PC saves still
+    # match, and it isn't used on iOS anyway.)
+    shutil.copy(
+        os.path.join(REPO, "ios", "menu_logo.png"),
+        os.path.join(game, "mod_assets", "menu_new.png"),
+    )
+    print("replaced: main menu logo")
+    for fn, old, new in [
+        ("0config.rpy",
+         '    renpy.config.name = "Monika After Story"\n',
+         '    renpy.config.name = "Monika After iOS"\n'),
+        ("0config.rpy",
+         '    config.window_title = "Monika After Story   "\n',
+         '    config.window_title = "Monika After iOS   "\n'),
+        ("screens.rpy",
+         "Please reopen Monika After Story.",
+         "Please reopen Monika After iOS."),
+        ("screens.rpy",
+         '"Monika After Story is up to date."',
+         '"Monika After iOS is up to date."'),
+        ("screens.rpy",
+         '"Please restart Monika After Story."',
+         '"Please restart Monika After iOS."'),
+        ("script-ch30.rpy",
+         "latest stable version of Monika After Story to",
+         "latest stable version of Monika After iOS to"),
+        ("import_ddlc.rpy",
+         "Previous Monika After Story save data",
+         "Previous Monika After iOS save data"),
+        # The white screen after the Team Salvato logo: always the project link.
+        ("splash.rpy",
+         'splash_message_default = _("This game is an unofficial fan work, unaffiliated with Team Salvato.")',
+         'splash_message_default = "https://github.com/claccers/Monika-After-iOS"'),
+        ("splash.rpy",
+         "    if renpy.random.randint(0, 3) == 0:\n"
+         "        $ splash_message = renpy.random.choice(splash_messages)\n",
+         ""),
+    ]:
+        replace_once(os.path.join(game, fn), old, new, "branding: {}: {}".format(fn, old.strip()[:40]))
+
     # Phone/tablet wording for lines about computers, flash drives, hotkeys.
     sys.path.insert(0, HERE)
     import ios_dialogue
