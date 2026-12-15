@@ -12,7 +12,7 @@ init python:
     yadj = ui.adjustment()
 
 screen probe_list():
-    viewport:
+    viewport id "vp":
         yadjustment yadj
         xpos 100
         ypos 100
@@ -62,11 +62,22 @@ label start:
         renpy.show_screen("probe_list")
         settle()
 
-        # Hover first (a finger lands where it touches).
+        def vp():
+            return renpy.get_displayable("probe_list", "vp")
+
+        out.append("list: draggable {}, can scroll {}".format(vp().draggable, yadj.range))
+
+        # Hover first (a finger lands where it touches). Ren'Py merges
+        # motion events that arrive together, so give each step a frame.
         post("move", 300, 225)
+        settle()
         post("down", 300, 225)
+        settle()
+        out.append("after press: drag start {}".format(vp().drag_position))
         for dy in range(10, 160, 10):
             post("move", 300, 225 - dy)
+            renpy.pause(0.03, hard=True)
+        out.append("while dragging: grab {}, scrolled to {}".format(type(renpy.display.focus.get_grab()).__name__, yadj.value))
         post("up", 300, 65)
         settle()
 
