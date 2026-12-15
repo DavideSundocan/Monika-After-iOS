@@ -76,31 +76,37 @@ label start:
 
         renpy.display.viewport.Viewport.event = logged_event
 
-        # Hover first (a finger lands where it touches). Ren'Py merges
-        # motion events that arrive together, so give each step a frame.
-        post("move", 300, 225)
-        settle()
-        post("down", 300, 225)
-        settle()
-        out.append("after press: drag start {}".format(vp().drag_position))
-        for dy in range(10, 160, 10):
-            post("move", 300, 225 - dy)
-            renpy.pause(0.03, hard=True)
-        out.append("while dragging: grab {}, scrolled to {}".format(type(renpy.display.focus.get_grab()).__name__, yadj.value))
-        post("up", 300, 65)
-        settle()
+        # A finger's events arrive while the screen is up, and Ren'Py drops
+        # motion events left over from before, so feed them in from a
+        # callback that runs during the pause, one per tick.
+        feed = [ ]
+
+        def feeder():
+            if feed:
+                kind, x, y = feed.pop(0)
+                post(kind, x, y)
+
+        config.periodic_callbacks.append(feeder)
+
+        def gesture(steps):
+            feed.extend(steps)
+            while feed:
+                renpy.pause(0.1, hard=True)
+            settle()
+
+        swipe = [ ("move", 300, 225), ("down", 300, 225) ]
+        swipe += [ ("move", 300, 225 - dy) for dy in range(10, 160, 10) ]
+        swipe += [ ("up", 300, 65) ]
+        gesture(swipe)
         renpy.display.viewport.Viewport.event = _real_event
-        out.append("list got: {}".format([ e for e in seen if e[0] != "UserEvent" ][:40]))
+        out.append("list got: {}".format([ e for e in seen if e[0] not in ("UserEvent", "TIMEEVENT") ][:30]))
 
         out.append("after dragging: scrolled to {} (want > 0), pressed {} (want [])".format(yadj.value, pressed))
         ok = ok and yadj.value > 0 and pressed == [ ]
 
         # A tap, wherever the list is now.
         del pressed[:]
-        post("move", 300, 225)
-        post("down", 300, 225)
-        post("up", 300, 225)
-        settle()
+        gesture([ ("move", 300, 225), ("down", 300, 225), ("up", 300, 225) ])
         out.append("after a tap: pressed {} (want one item)".format(pressed))
         ok = ok and len(pressed) == 1
 
