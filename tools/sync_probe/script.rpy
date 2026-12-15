@@ -40,6 +40,9 @@ label start:
             persistent.sync_set = set([ 7, 8 ])
             persistent.sync_when = datetime.datetime(2026, 12, 25, 9, 30)
             persistent._mas_game_crashed = True
+            persistent.closed_self = False
+            persistent.current_monikatopic = "monika_sync_send"
+            persistent._mas_curr_eli_data = ("monika_sync_send", None)
             renpy.save_persistent()
 
         def check_data(who):
@@ -50,6 +53,8 @@ label start:
                 ("set", sorted(list(persistent.sync_set or [ ])), [ 7, 8 ]),
                 ("date", persistent.sync_when, datetime.datetime(2026, 12, 25, 9, 30)),
                 ("crash flag cleared", persistent._mas_game_crashed, False),
+                ("closed properly", persistent.closed_self, True),
+                ("no topic to resume", (persistent.current_monikatopic, persistent._mas_curr_eli_data), (0, None)),
                 ("arrival noted", persistent._monika_sync_arrived, { "a": "phone", "b": "PC" }[who]),
                 ("backup kept", os.path.exists(os.path.join(config.savedir, "persistent.before-sync")), True),
             ]

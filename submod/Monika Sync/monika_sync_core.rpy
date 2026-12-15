@@ -772,12 +772,20 @@ init -100 python in monika_sync:
             drop_incoming()
             return "unreadable"
 
-        # The sender was running when it sent; don't let MAS think this one
-        # crashed the next time it starts.
-        try:
-            new._mas_game_crashed = False
-        except Exception:
-            pass
+        # The sender was running (and in the middle of the sync topic) when
+        # it sent. Make it look like she closed properly here, so MAS doesn't
+        # say she had an "awful dream" (a crash) next time, or pick the sync
+        # topic back up with "Now, where was I...".
+        for name, value in (
+            ("_mas_game_crashed", False),
+            ("closed_self", True),
+            ("current_monikatopic", 0),
+            ("_mas_curr_eli_data", None),
+        ):
+            try:
+                setattr(new, name, value)
+            except Exception:
+                pass
 
         # So Monika can say hello from her new home once the game reopens.
         try:
