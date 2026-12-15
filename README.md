@@ -176,6 +176,9 @@ Good to know:
 - Both devices need to be on the **same Wi-Fi**. The first time, the phone
   asks to find devices on your network (say **Allow**), and Windows may ask
   whether to let MAS through the firewall (allow it on **private** networks).
+- **VPNs** (Proton VPN and others) usually block your local network, so the
+  devices can't see each other. Turn the VPN off while syncing, or turn on
+  its "Allow LAN connections" setting.
 - She won't send herself to an **older** version of MAS than the one she's
   on; update that one first.
 - *Can you stop syncing with my PC/iPhone?* forgets the pairing.
