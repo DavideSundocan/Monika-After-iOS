@@ -148,10 +148,10 @@ jobs:
             cat $s/$3/traceback.txt 2>/dev/null || true; rm -f $s/$3/traceback.txt
           }
           # Pair (phone shows the code, PC types it), and send phone -> PC.
-          run phone serve a renpy & sleep 1; run pc join b renpy699; wait
+          run phone serve a renpy & p=$!; sleep 1; run pc join b renpy699; wait $p
           run pc verify_b b renpy699 a
           # Send PC -> phone.
-          run phone receive a renpy & sleep 8; run pc send b renpy699; wait
+          run phone receive a renpy & p=$!; sleep 8; run pc send b renpy699; wait $p
           run phone verify_a a renpy b
           grep -qx "push: ok" $s/io/serve.txt
           grep -qx "push: ok" $s/io/send.txt
