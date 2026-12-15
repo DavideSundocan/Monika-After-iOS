@@ -134,7 +134,6 @@ jobs:
           f=~/renpy-dl/renpy-6.99.12.4-sdk.tar.bz2
           [ -f "$f" ] || curl -fL --retry 3 -o "$f" "https://www.renpy.org/dl/6.99.12.4/renpy-6.99.12.4-sdk.tar.bz2"
           tar xjf "$f" && mv renpy-6.99.12.4-sdk renpy699
-          grep -n "performance_test" renpy699/renpy/common/00gltest.rpy | head -3
           s=$PWD/sync; mkdir -p $s/a/game $s/b/game $s/io
           for g in a b; do cp "submod/Monika Sync/monika_sync_core.rpy" tools/sync_probe/script.rpy $s/$g/game/; done
           export SYNC_DIR=$s/io DISPLAY=:77
@@ -143,7 +142,7 @@ jobs:
             SYNC_ROLE=$1 SYNC_MODE=$2 SYNC_EXPECT=$5 timeout -s INT 180 \
               $4/renpy.sh $s/$3 > $s/io/$2.log 2>&1 < /dev/null || true
             echo "== $2"; cat $s/io/$2.txt 2>/dev/null || tail -30 $s/io/$2.log
-            cat $s/$3/traceback.txt 2>/dev/null; rm -f $s/$3/traceback.txt
+            cat $s/$3/traceback.txt 2>/dev/null || true; rm -f $s/$3/traceback.txt
           }
           # Pair (phone shows the code, PC types it), and send phone -> PC.
           run phone serve a renpy & sleep 1; run pc join b renpy699; wait
