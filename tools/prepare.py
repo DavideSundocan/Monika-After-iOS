@@ -120,7 +120,7 @@ def patch_mas(mas):
         fail("patches/renpy78-compat.patch doesn't apply to this MAS version")
     print("applied: renpy78-compat.patch")
 
-    for fn in ("00ios.rpy", "00ioschess.rpy", "00iosleave.rpy", "00texturefix.rpy", "zzzz_ios_last.rpy"):
+    for fn in ("00ios.rpy", "00ioschess.rpy", "00iosleave.rpy", "00iostouch.rpy", "00texturefix.rpy", "zzzz_ios_last.rpy"):
         shutil.copy(os.path.join(REPO, "ios", fn), game)
         print("added:", fn)
 

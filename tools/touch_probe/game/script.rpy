@@ -1,0 +1,136 @@
+# A tiny Ren'Py game for CI: checks ios/00iostouch.rpy. It shows a list
+# that scrolls (like MAS's menus and selectors, with no "draggable" of its
+# own) and fakes finger touches on it:
+#   - dragging up scrolls it, and doesn't press the button under the finger
+#   - a plain tap still presses a button
+# Then, with a fake iOS keyboard that's been hidden, a tap on the text box's
+# row brings it back, and a tap far below it doesn't.
+# Writes the result to probe_result.txt.
+
+init python:
+    pressed = [ ]
+    yadj = ui.adjustment()
+
+screen probe_list():
+    viewport:
+        yadjustment yadj
+        xpos 100
+        ypos 100
+        xysize (400, 300)
+        mousewheel True
+
+        vbox:
+            for i in range(30):
+                textbutton "Item [i]":
+                    xysize (400, 50)
+                    action Function(pressed.append, i)
+
+screen probe_input():
+    input:
+        xpos 100
+        ypos 300
+        default "Monika"
+
+label main_menu:
+    return
+
+label start:
+    python:
+        import os
+        import pygame_sdl2 as pygame
+
+        out = [ ]
+        ok = True
+
+        def physical(x, y):
+            return renpy.display.draw.untranslate_point(x, y)
+
+        def post(kind, x, y, **kw):
+            pos = physical(x, y)
+            if kind == "down":
+                pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONDOWN, pos=pos, button=1, touch=False, which=0))
+            elif kind == "up":
+                pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONUP, pos=pos, button=1, touch=False, which=0))
+            else:
+                pygame.event.post(pygame.event.Event(pygame.MOUSEMOTION, pos=pos, rel=(0, 0), buttons=(1, 0, 0), touch=False, which=0))
+            renpy.pause(0.05, hard=True)
+
+        def settle():
+            for _i in range(4):
+                renpy.pause(0.05, hard=True)
+
+        # --- Finger scrolling --------------------------------------------
+        renpy.show_screen("probe_list")
+        settle()
+
+        # Hover first (a finger lands where it touches).
+        post("move", 300, 225)
+        post("down", 300, 225)
+        for dy in range(10, 160, 10):
+            post("move", 300, 225 - dy)
+        post("up", 300, 65)
+        settle()
+
+        out.append("after dragging: scrolled to {} (want > 0), pressed {} (want [])".format(yadj.value, pressed))
+        ok = ok and yadj.value > 0 and pressed == [ ]
+
+        # A tap, wherever the list is now.
+        del pressed[:]
+        post("move", 300, 225)
+        post("down", 300, 225)
+        post("up", 300, 225)
+        settle()
+        out.append("after a tap: pressed {} (want one item)".format(pressed))
+        ok = ok and len(pressed) == 1
+
+        renpy.hide_screen("probe_list")
+
+        # --- Keyboard coming back ----------------------------------------
+        keyboard = { "shown": False, "starts": 0 }
+
+        def start_text_input():
+            keyboard["starts"] += 1
+
+        pygame.key.has_screen_keyboard_support = lambda: True
+        pygame.key.is_screen_keyboard_shown = lambda: keyboard["shown"]
+        real_start = pygame.key.start_text_input
+        pygame.key.start_text_input = start_text_input
+
+        renpy.show_screen("probe_input")
+        settle()
+        rect = renpy.display.interface.old_text_rect
+        out.append("text box at {}".format(rect))
+
+        # Ren'Py itself may ask for the keyboard when it redraws; count only
+        # what the taps do.
+        keyboard["starts"] = 0
+        post("move", 640, 700)
+        post("down", 640, 700)
+        post("up", 640, 700)
+        out.append("tap far below the box: keyboard asked for {} time(s) (want 0)".format(keyboard["starts"]))
+        ok = ok and keyboard["starts"] == 0
+
+        keyboard["starts"] = 0
+        ty = rect[1] + rect[3] // 2 if rect else 310
+        post("move", 640, ty)
+        post("down", 640, ty)
+        post("up", 640, ty)
+        out.append("tap on the box's row: keyboard asked for {} time(s) (want 1)".format(keyboard["starts"]))
+        ok = ok and keyboard["starts"] == 1
+
+        keyboard["starts"] = 0
+        keyboard["shown"] = True
+        post("move", 640, ty)
+        post("down", 640, ty)
+        post("up", 640, ty)
+        out.append("tap with the keyboard up: asked for {} time(s) (want 0)".format(keyboard["starts"]))
+        ok = ok and keyboard["starts"] == 0
+
+        pygame.key.start_text_input = real_start
+
+        out.append("OK" if ok else "FAILED")
+
+        with open(os.path.join(config.basedir, "probe_result.txt"), "w") as f:
+            f.write("\n".join(out) + "\n")
+
+        renpy.quit()

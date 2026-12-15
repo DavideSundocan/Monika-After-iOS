@@ -206,6 +206,11 @@ game was doing and how much memory it used in the seconds before.
   "Leaving without saying goodbye?" like on PC. iOS sends apps the same
   signal for Notification Center, Control Center, calls and locking the
   phone, so those ask too.
+- **Scrolling:** drag any scrolling list (long menus, the history, the
+  hairstyle and clothes selectors) with your finger; the scrollbars still
+  work too. Dragging doesn't press the button you started on; a tap does.
+- **Keyboard:** if you tap away and the keyboard hides, tap the text box
+  again to bring it back.
 - **Window reactions and desktop notifications:** off; they need a desktop.
 - **Updates:** the in-game updater is off. Install a newer `.ipa` instead.
   Saves are kept across updates as long as the app isn't deleted.

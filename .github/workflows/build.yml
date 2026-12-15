@@ -127,6 +127,18 @@ jobs:
           cat tools/leave_probe/probe_result.txt
           grep -qx OK tools/leave_probe/probe_result.txt
 
+      - name: Check finger scrolling and the keyboard coming back
+        env:
+          SDL_VIDEODRIVER: ""
+          MAS_IOS_TOUCH_TEST: "1"
+        run: |
+          cp ios/00iostouch.rpy tools/touch_probe/game/
+          timeout -k 10 -s INT 90 xvfb-run -a -s "-screen 0 1280x720x24" renpy/renpy.sh tools/touch_probe > touch.log 2>&1 < /dev/null || true
+          tail -20 touch.log
+          cat tools/touch_probe/traceback.txt 2>/dev/null || true
+          cat tools/touch_probe/probe_result.txt
+          grep -qx OK tools/touch_probe/probe_result.txt
+
       - name: Check Monika Sync between Ren'Py 7.8 (phone) and 6.99 (PC MAS)
         timeout-minutes: 20
         env:
@@ -312,6 +324,7 @@ jobs:
           check 'nm -gU "$exe" | grep -q " _mas_sf_open$"' "chess engine built in and findable"
           check '[ -f "$base/game/00ioschess.rpyc" ]' "chess adapter included"
           check '[ -f "$base/game/00iosleave.rpyc" ]' "leaving-the-app prompt included"
+          check '[ -f "$base/game/00iostouch.rpyc" ]' "finger scrolling and keyboard fix included"
           check '/usr/libexec/PlistBuddy -c "Print :NSLocalNetworkUsageDescription" "$app/Info.plist"' "can ask for local network access (Monika Sync)"
           [ "$bad" = 0 ] || exit 1
           mkdir Payload
