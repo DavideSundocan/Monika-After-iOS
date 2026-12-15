@@ -67,6 +67,15 @@ label start:
 
         out.append("list: draggable {}, can scroll {}".format(vp().draggable, yadj.range))
 
+        seen = [ ]
+        _real_event = renpy.display.viewport.Viewport.event
+
+        def logged_event(self, ev, x, y, st):
+            seen.append((pygame.event.event_name(ev.type), int(x), int(y)))
+            return _real_event(self, ev, x, y, st)
+
+        renpy.display.viewport.Viewport.event = logged_event
+
         # Hover first (a finger lands where it touches). Ren'Py merges
         # motion events that arrive together, so give each step a frame.
         post("move", 300, 225)
@@ -80,6 +89,8 @@ label start:
         out.append("while dragging: grab {}, scrolled to {}".format(type(renpy.display.focus.get_grab()).__name__, yadj.value))
         post("up", 300, 65)
         settle()
+        renpy.display.viewport.Viewport.event = _real_event
+        out.append("list got: {}".format([ e for e in seen if e[0] != "UserEvent" ][:40]))
 
         out.append("after dragging: scrolled to {} (want > 0), pressed {} (want [])".format(yadj.value, pressed))
         ok = ok and yadj.value > 0 and pressed == [ ]
