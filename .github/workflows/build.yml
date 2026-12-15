@@ -137,7 +137,9 @@ jobs:
           s=$PWD/sync; mkdir -p $s/a/game $s/b/game $s/io
           for g in a b; do cp "submod/Monika Sync/monika_sync_core.rpy" tools/sync_probe/script.rpy $s/$g/game/; done
           export SYNC_DIR=$s/io DISPLAY=:77
-          Xvfb :77 -screen 0 1280x720x24 & sleep 2
+          Xvfb :77 -screen 0 1280x720x24 > /dev/null 2>&1 < /dev/null & xvfb=$!
+          trap 'kill $xvfb' EXIT
+          sleep 2
           run() { # role mode game engine [expect]
             SYNC_ROLE=$1 SYNC_MODE=$2 SYNC_EXPECT=$5 timeout -s INT 180 \
               $4/renpy.sh $s/$3 > $s/io/$2.log 2>&1 < /dev/null || true
