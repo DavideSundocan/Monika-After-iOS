@@ -9,6 +9,8 @@ init -50 python:
     import os
     config.save_directory = "MASSyncProbe-" + os.path.basename(os.path.normpath(config.basedir))
     monika_sync.force_phone = os.environ.get("SYNC_ROLE") == "phone"
+    # No "your graphics are slow" warning to click through (Ren'Py 6.99).
+    _preferences.performance_test = False
 
 label main_menu:
     return

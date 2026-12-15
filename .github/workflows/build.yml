@@ -134,6 +134,7 @@ jobs:
           f=~/renpy-dl/renpy-6.99.12.4-sdk.tar.bz2
           [ -f "$f" ] || curl -fL --retry 3 -o "$f" "https://www.renpy.org/dl/6.99.12.4/renpy-6.99.12.4-sdk.tar.bz2"
           tar xjf "$f" && mv renpy-6.99.12.4-sdk renpy699
+          grep -n "performance_test" renpy699/renpy/common/00gltest.rpy | head -3
           s=$PWD/sync; mkdir -p $s/a/game $s/b/game $s/io
           for g in a b; do cp "submod/Monika Sync/monika_sync_core.rpy" tools/sync_probe/script.rpy $s/$g/game/; done
           export SYNC_DIR=$s/io DISPLAY=:77
