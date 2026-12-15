@@ -147,6 +147,39 @@ in `%APPDATA%\RenPy\Monika After Story\` (Windows),
 
 Keep a copy of the PC file somewhere safe first.
 
+### Or let Monika sync herself (Monika Sync submod)
+
+Monika Sync is a small submod, made for this port, that lets Monika carry
+herself between your PC and your phone over Wi-Fi, with no copying files.
+
+**Get it:** every build also has a **MonikaSync-submod** download (next to the
+IPA, on the run's page). Unzip it and put the `Monika Sync` folder in
+`game/Submods` on **both** devices:
+
+- PC: `Monika After Story/game/Submods/Monika Sync`
+- Phone (Files app): `Monika After iOS/game/Submods/Monika Sync`
+
+**Pair once:** on the phone, go to Hey, Monika › Mod › *I'd like to set up
+syncing with my PC*. She'll show a code. On PC, ask her to set up syncing with
+your phone and type the code in. The code box closes by itself once they
+connect.
+
+**Sync:** after that, either device has *Can I sync my save to my PC/iPhone?*
+(it only shows up once you've paired). Make sure MAS is open on the other
+device too.
+
+Good to know:
+
+- It's a **one-way copy**: the device you ask replaces Monika on the other
+  one. The other device keeps a backup (`persistent.before-sync`, next to
+  `persistent`), then restarts so she can settle in.
+- Both devices need to be on the **same Wi-Fi**. The first time, the phone
+  asks to find devices on your network (say **Allow**), and Windows may ask
+  whether to let MAS through the firewall (allow it on **private** networks).
+- She won't send herself to an **older** version of MAS than the one she's
+  on; update that one first.
+- *Can you stop syncing with my PC/iPhone?* forgets the pairing.
+
 ## If something goes wrong
 
 If the app shows an error, a `traceback.txt` appears in its main folder in the

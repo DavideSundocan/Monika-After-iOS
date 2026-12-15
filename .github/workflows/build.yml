@@ -127,6 +127,40 @@ jobs:
           cat tools/leave_probe/probe_result.txt
           grep -qx OK tools/leave_probe/probe_result.txt
 
+      - name: Check Monika Sync between Ren'Py 7.8 (phone) and 6.99 (PC MAS)
+        env:
+          SDL_AUDIODRIVER: dummy
+        run: |
+          f=~/renpy-dl/renpy-6.99.12.4-sdk.tar.bz2
+          [ -f "$f" ] || curl -fL --retry 3 -o "$f" "https://www.renpy.org/dl/6.99.12.4/renpy-6.99.12.4-sdk.tar.bz2"
+          tar xjf "$f" && mv renpy-6.99.12.4-sdk renpy699
+          s=$PWD/sync; mkdir -p $s/a/game $s/b/game $s/io
+          for g in a b; do cp "submod/Monika Sync/monika_sync_core.rpy" tools/sync_probe/script.rpy $s/$g/game/; done
+          export SYNC_DIR=$s/io
+          run() { # role mode game engine [expect]
+            SYNC_ROLE=$1 SYNC_MODE=$2 SYNC_EXPECT=$5 timeout -s INT 180 \
+              xvfb-run -a -s "-screen 0 1280x720x24" $4/renpy.sh $s/$3 > $s/io/$2.log 2>&1 || true
+            echo "== $2"; cat $s/io/$2.txt 2>/dev/null || tail -30 $s/io/$2.log
+            cat $s/$3/traceback.txt 2>/dev/null; rm -f $s/$3/traceback.txt
+          }
+          # Pair (phone shows the code, PC types it), and send phone -> PC.
+          run phone serve a renpy & sleep 1; run pc join b renpy699; wait
+          run pc verify_b b renpy699 a
+          # Send PC -> phone.
+          run phone receive a renpy & sleep 8; run pc send b renpy699; wait
+          run phone verify_a a renpy b
+          grep -qx "push: ok" $s/io/serve.txt
+          grep -qx "push: ok" $s/io/send.txt
+          grep -qx OK $s/io/verify_b.txt
+          grep -qx OK $s/io/verify_a.txt
+
+      - name: Package the Monika Sync submod
+        uses: actions/upload-artifact@v4
+        with:
+          name: MonikaSync-submod
+          path: submod
+          if-no-files-found: error
+
       - name: Show Ren'Py errors
         if: failure()
         run: |
@@ -235,6 +269,9 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :UIFileSharingEnabled bool true" "$plist"
           /usr/libexec/PlistBuddy -c "Add :LSSupportsOpeningDocumentsInPlace bool true" "$plist"
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Monika After iOS" "$plist"
+          # For the Monika Sync submod: iOS asks before letting the app
+          # talk to other devices on your Wi-Fi.
+          /usr/libexec/PlistBuddy -c "Add :NSLocalNetworkUsageDescription string Monika uses your Wi-Fi to sync with Monika After Story on your PC." "$plist"
 
       - name: Build
         run: |
@@ -271,6 +308,7 @@ jobs:
           check 'nm -gU "$exe" | grep -q " _mas_sf_open$"' "chess engine built in and findable"
           check '[ -f "$base/game/00ioschess.rpyc" ]' "chess adapter included"
           check '[ -f "$base/game/00iosleave.rpyc" ]' "leaving-the-app prompt included"
+          check '/usr/libexec/PlistBuddy -c "Print :NSLocalNetworkUsageDescription" "$app/Info.plist"' "can ask for local network access (Monika Sync)"
           [ "$bad" = 0 ] || exit 1
           mkdir Payload
           cp -R "$app" Payload/
