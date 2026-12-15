@@ -129,7 +129,7 @@ jobs:
 
       - name: Check Monika Sync between Ren'Py 7.8 (phone) and 6.99 (PC MAS)
         env:
-          SDL_AUDIODRIVER: dummy
+          SDL_VIDEODRIVER: ""
         run: |
           f=~/renpy-dl/renpy-6.99.12.4-sdk.tar.bz2
           [ -f "$f" ] || curl -fL --retry 3 -o "$f" "https://www.renpy.org/dl/6.99.12.4/renpy-6.99.12.4-sdk.tar.bz2"
@@ -139,7 +139,7 @@ jobs:
           export SYNC_DIR=$s/io
           run() { # role mode game engine [expect]
             SYNC_ROLE=$1 SYNC_MODE=$2 SYNC_EXPECT=$5 timeout -s INT 180 \
-              xvfb-run -a -s "-screen 0 1280x720x24" $4/renpy.sh $s/$3 > $s/io/$2.log 2>&1 || true
+              xvfb-run -a -s "-screen 0 1280x720x24" $4/renpy.sh $s/$3 > $s/io/$2.log 2>&1 < /dev/null || true
             echo "== $2"; cat $s/io/$2.txt 2>/dev/null || tail -30 $s/io/$2.log
             cat $s/$3/traceback.txt 2>/dev/null; rm -f $s/$3/traceback.txt
           }

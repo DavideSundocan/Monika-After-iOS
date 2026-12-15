@@ -25,7 +25,6 @@ init -100 python in monika_sync:
     import binascii
     import errno
     import hashlib
-    import hmac
     import json
     import os
     import random
@@ -220,8 +219,20 @@ init -100 python in monika_sync:
     def _nonce():
         return binascii.hexlify(os.urandom(16))
 
+    # The Ren'Py that PC MAS runs on (6.99) doesn't ship Python's hmac
+    # module, so this is HMAC-SHA256 written out (RFC 2104).
+    _IPAD = "".join(chr(c ^ 0x36) for c in range(256))
+    _OPAD = "".join(chr(c ^ 0x5c) for c in range(256))
+
+    def _hmac(key, msg):
+        if len(key) > 64:
+            key = hashlib.sha256(key).digest()
+        key = key + b"\0" * (64 - len(key))
+        inner = hashlib.sha256(key.translate(_IPAD) + msg).digest()
+        return hashlib.sha256(key.translate(_OPAD) + inner).hexdigest()
+
     def _proof(key, *parts):
-        return hmac.new(_b(key), b"|".join(_b(p) for p in parts), hashlib.sha256).hexdigest()
+        return _hmac(_b(key), b"|".join(_b(p) for p in parts))
 
     def _same(a, b):
         a, b = _b(a), _b(b)
