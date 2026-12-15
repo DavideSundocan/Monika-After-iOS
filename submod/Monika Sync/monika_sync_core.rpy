@@ -648,6 +648,17 @@ init -100 python in monika_sync:
         pair = load_pair()
         if pair is None:
             return "not_paired"
+        # A couple of tries, in case the other device is still starting up
+        # or its Wi-Fi was asleep.
+        for attempt in range(3):
+            if attempt:
+                time.sleep(3)
+            rv = _push_once(pair, data)
+            if rv != "not_found":
+                return rv
+        return "not_found"
+
+    def _push_once(pair, data):
         tried = set()
         ip = pair.get("peer_ip")
         if ip:

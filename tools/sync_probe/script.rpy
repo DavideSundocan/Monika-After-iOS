@@ -80,6 +80,7 @@ label start:
         elif mode == "join":
             # The PC: type in the code, then wait to receive Monika.
             renpy.save_persistent()
+            monika_sync.ensure_listener()
             path = os.path.join(sync_dir, "code")
             wait(lambda: os.path.exists(path) and open(path).read().strip(), 60)
             code = open(path).read().strip()
