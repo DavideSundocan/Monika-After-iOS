@@ -221,8 +221,8 @@ init -100 python in monika_sync:
 
     # The Ren'Py that PC MAS runs on (6.99) doesn't ship Python's hmac
     # module, so this is HMAC-SHA256 written out (RFC 2104).
-    _IPAD = "".join(chr(c ^ 0x36) for c in range(256))
-    _OPAD = "".join(chr(c ^ 0x5c) for c in range(256))
+    _IPAD = b"".join(chr(c ^ 0x36) for c in range(256))
+    _OPAD = b"".join(chr(c ^ 0x5c) for c in range(256))
 
     def _hmac(key, msg):
         if len(key) > 64:
